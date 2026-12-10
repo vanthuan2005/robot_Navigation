@@ -15,26 +15,26 @@
   "latest": {
     "/base/odometry/status": {
       "accepted": {
-        "wheel": 756
+        "wheel": 762
       },
       "epoch": 0,
       "executor_model": "dedicated_input_publication",
       "fault": "wheel_stale",
       "first_fault": {
-        "accepted_wheel": 600,
+        "accepted_wheel": 609,
         "pipeline": {
-          "clock_delta_skew_s": 1.64e-07,
-          "clock_ros_interval_s": 0.020009276000000003,
-          "clock_steady_interval_s": 0.020009112000000003,
-          "fusion_tick_age_s": -1.3580001905211248e-06,
-          "fusion_tick_interval_s": 0.020008742999834794,
+          "clock_delta_skew_s": -9.000000000000001e-09,
+          "clock_ros_interval_s": 0.019719981,
+          "clock_steady_interval_s": 0.01971999,
+          "fusion_tick_age_s": -2.824999683070928e-06,
+          "fusion_tick_interval_s": 0.019719673000054172,
           "pending_oldest_stamp_age_s": null,
           "pending_wheels": 0,
-          "pose_stamp_age_s": 0.1572277545928955,
-          "pose_updated_age_s": 0.14000569499967241,
-          "publish_finished_age_s": 0.01974602699965544,
-          "publish_stage": 1,
-          "publish_stage_age_s": -2.1200003175181337e-07,
+          "pose_stamp_age_s": 0.16204428672790527,
+          "pose_updated_age_s": 0.16003107000005912,
+          "publish_finished_age_s": 0.01966956800015396,
+          "publish_stage": 4,
+          "publish_stage_age_s": 5.728000360250007e-06,
           "publish_stage_names": [
             "idle",
             "snapshot",
@@ -43,68 +43,68 @@
             "valid_dds",
             "status_dds"
           ],
-          "publish_started_age_s": 4.3000000005122274e-08,
-          "publish_success_age_s": 0.019792914999925415,
-          "wheel_callback_age_s": 0.15278435399977752,
-          "wheel_callback_lock_wait_s": 2.0500010577961802e-07,
+          "publish_started_age_s": 9.713000054034637e-06,
+          "publish_success_age_s": 0.01966977800020686,
+          "wheel_callback_age_s": 0.16083523800034527,
+          "wheel_callback_lock_wait_s": 2.2300037016975693e-07,
           "wheel_path": {
             "boot_id": 7,
-            "callback_age_from_receipt_monotonic_ns_s": 0.0003192289996150066,
-            "callback_age_from_sample_monotonic_ns_s": 0.004410946999996668,
-            "callback_age_from_uart_read_monotonic_ns_s": 0.00039589399966644123,
-            "callback_age_from_wheel_ipc_enqueue_monotonic_ns_s": 0.0002702709998629871,
-            "callback_age_from_wheel_worker_receive_monotonic_ns_s": 0.00016721199972380418,
-            "callback_monotonic_s": 3044.40190179,
-            "receipt_monotonic_ns": 3044401582561,
-            "sample_monotonic_ns": 3044397490843,
-            "sequence": 832,
-            "source_stamp_age_at_callback_s": 0.00446629524230957,
+            "callback_age_from_receipt_monotonic_ns_s": 0.0007579529997201462,
+            "callback_age_from_sample_monotonic_ns_s": 0.001177595999706682,
+            "callback_age_from_uart_read_monotonic_ns_s": 0.0009303789997829881,
+            "callback_age_from_wheel_ipc_enqueue_monotonic_ns_s": 0.0006578289994649822,
+            "callback_age_from_wheel_worker_receive_monotonic_ns_s": 0.0004886429996986408,
+            "callback_monotonic_s": 2371.015231604,
+            "receipt_monotonic_ns": 2371014473651,
+            "sample_monotonic_ns": 2371014054008,
+            "sequence": 877,
+            "source_stamp_age_at_callback_s": 0.0012612342834472656,
             "uart_poll_trace": {
-              "io_lock_wait_ns": 1040,
-              "poll_period_ns": 10455739,
-              "poll_started_monotonic_ns": 3044401494469,
-              "reader_wakeup_lag_ns": 196218,
+              "io_lock_wait_ns": 2608,
+              "poll_period_ns": 9966470,
+              "poll_started_monotonic_ns": 2371014282131,
+              "reader_wakeup_lag_ns": 97844,
               "ros_wheel_worker": {
-                "publish_cpu_ns": 228795,
+                "publish_cpu_ns": 245200,
                 "publish_runqueue_ns": 0,
-                "publish_wall_ns": 229372,
-                "receive_period_ns": 20043031
+                "publish_wall_ns": 245869,
+                "receive_period_ns": 18929889
               },
               "scheduler": {
                 "runqueue_wait_ns": 0,
-                "runtime_ns": 156491,
-                "switches": 2
+                "runtime_ns": 570508,
+                "switches": 1
               }
             },
-            "uart_read_monotonic_ns": 3044401505896,
-            "wheel_ipc_enqueue_monotonic_ns": 3044401631519,
-            "wheel_worker_receive_monotonic_ns": 3044401734578
+            "uart_read_monotonic_ns": 2371014301225,
+            "wheel_ipc_enqueue_monotonic_ns": 2371014573775,
+            "wheel_worker_receive_monotonic_ns": 2371014742961
           },
-          "wheel_stamp_age_s": 0.1572277545928955
+          "wheel_stamp_age_s": 0.16204428672790527
         },
         "reason": "odometry_publish_stale",
-        "ros_time_s": 1796863046.2588806,
-        "wheel_receipt_age_s": 0.15274461999979394,
-        "wheel_stamp_age_s": 0.1572265625
+        "ros_time_s": 1796869317.0631838,
+        "wheel_receipt_age_s": 0.16074762200014447,
+        "wheel_stamp_age_s": 0.16204285621643066
       },
       "geometry_id": 3136922388,
       "implementation": "native_cpp",
       "last_wheel_rejection": "",
-      "odometry_session": "3030131991658",
+      "odometry_session": "2355945452467",
       "output_error": "",
       "pipeline": {
-        "clock_delta_skew_s": -2.1800000000000002e-07,
-        "clock_ros_interval_s": 0.020123244000000002,
-        "clock_steady_interval_s": 0.020123462,
-        "fusion_tick_age_s": 0.020278059000247595,
-        "fusion_tick_interval_s": 0.02012366300004942,
+        "clock_delta_skew_s": -7.800000000000001e-08,
+        "clock_ros_interval_s": 0.019660569000000003,
+        "clock_steady_interval_s": 0.019660647,
+        "fusion_tick_age_s": 9.385400016981293e-05,
+        "fusion_tick_interval_s": 0.019660701000248082,
         "pending_oldest_stamp_age_s": null,
         "pending_wheels": 0,
-        "pose_stamp_age_s": 3.8776516914367676,
-        "pose_updated_age_s": 3.8604330329999357,
-        "publish_finished_age_s": 0.02031333500008259,
+        "pose_stamp_age_s": 3.862210273742676,
+        "pose_updated_age_s": 3.8602087959998244,
+        "publish_finished_age_s": 0.019869686999754776,
         "publish_stage": 1,
-        "publish_stage_age_s": 0.0003824489999715297,
+        "publish_stage_age_s": 6.059599991203868e-05,
         "publish_stage_names": [
           "idle",
           "snapshot",
@@ -113,44 +113,44 @@
           "valid_dds",
           "status_dds"
         ],
-        "publish_started_age_s": 0.000382837999950425,
-        "publish_success_age_s": 3.7402202530001887,
-        "wheel_callback_age_s": 0.013055924000127561,
-        "wheel_callback_lock_wait_s": 1.2999998943996616e-07,
+        "publish_started_age_s": 6.099699976402917e-05,
+        "publish_success_age_s": 3.719847503999972,
+        "wheel_callback_age_s": 0.020313693999924,
+        "wheel_callback_lock_wait_s": 3.1899980967864394e-07,
         "wheel_path": {
           "boot_id": 7,
-          "callback_age_from_receipt_monotonic_ns_s": 0.0007676739996895776,
-          "callback_age_from_sample_monotonic_ns_s": 0.0017130339997493138,
-          "callback_age_from_uart_read_monotonic_ns_s": 0.0009029509997162677,
-          "callback_age_from_wheel_ipc_enqueue_monotonic_ns_s": 0.0006814709995524026,
-          "callback_age_from_wheel_worker_receive_monotonic_ns_s": 0.0004705879996436124,
-          "callback_monotonic_s": 3048.262057558,
-          "receipt_monotonic_ns": 3048261289884,
-          "sample_monotonic_ns": 3048260344524,
-          "sequence": 1034,
-          "source_stamp_age_at_callback_s": 0.0018014907836914062,
+          "callback_age_from_receipt_monotonic_ns_s": 0.0010009889997490973,
+          "callback_age_from_sample_monotonic_ns_s": 0.004011179999906744,
+          "callback_age_from_uart_read_monotonic_ns_s": 0.0012568909996844013,
+          "callback_age_from_wheel_ipc_enqueue_monotonic_ns_s": 0.0008332229999723495,
+          "callback_age_from_wheel_worker_receive_monotonic_ns_s": 0.0005377429997679428,
+          "callback_monotonic_s": 2374.855930874,
+          "receipt_monotonic_ns": 2374854929885,
+          "sample_monotonic_ns": 2374851919694,
+          "sequence": 1074,
+          "source_stamp_age_at_callback_s": 0.004160642623901367,
           "uart_poll_trace": {
-            "io_lock_wait_ns": 1785,
-            "poll_period_ns": 10115799,
-            "poll_started_monotonic_ns": 3048261140589,
-            "reader_wakeup_lag_ns": 200564,
+            "io_lock_wait_ns": 3435,
+            "poll_period_ns": 10239202,
+            "poll_started_monotonic_ns": 2374854646520,
+            "reader_wakeup_lag_ns": 423666,
             "ros_wheel_worker": {
-              "publish_cpu_ns": 137382,
-              "publish_runqueue_ns": 59658,
-              "publish_wall_ns": 196837,
-              "receive_period_ns": 20271990
+              "publish_cpu_ns": 233588,
+              "publish_runqueue_ns": 0,
+              "publish_wall_ns": 233590,
+              "receive_period_ns": 20402796
             },
             "scheduler": {
               "runqueue_wait_ns": 0,
-              "runtime_ns": 123182,
-              "switches": 1
+              "runtime_ns": 297225,
+              "switches": 2
             }
           },
-          "uart_read_monotonic_ns": 3048261154607,
-          "wheel_ipc_enqueue_monotonic_ns": 3048261376087,
-          "wheel_worker_receive_monotonic_ns": 3048261586970
+          "uart_read_monotonic_ns": 2374854673983,
+          "wheel_ipc_enqueue_monotonic_ns": 2374855097651,
+          "wheel_worker_receive_monotonic_ns": 2374855393131
         },
-        "wheel_stamp_age_s": 0.014798164367675781
+        "wheel_stamp_age_s": 0.024344444274902344
       },
       "pose": {
         "x": 0.02784593488409136,
@@ -163,11 +163,11 @@
         "wheel": 0
       },
       "source": "wheel_only",
-      "stamp_ns": 1796863049978931330,
-      "stationary_seconds": 3.382871627807617,
+      "stamp_ns": 1796869320763297874,
+      "stationary_seconds": 3.4528961181640625,
       "timing": {
-        "max_wheel_receipt_gap_s": 0.46102114999985133,
-        "max_wheel_transport_age_s": 0.003037517999928241
+        "max_wheel_receipt_gap_s": 0.3703124230000867,
+        "max_wheel_transport_age_s": 0.0027390879999984463
       },
       "tracking": false,
       "unknown_motion": true,
@@ -175,7 +175,7 @@
       "wheel_clock_model_version": 2,
       "wheel_input": "ros_topic_native",
       "wheel_rejection_codes": {},
-      "wheel_stamp_age_s": 0.01441645622253418,
+      "wheel_stamp_age_s": 0.024285554885864258,
       "wheel_yaw_rate": 0.0
     },
     "/navigation/status": {
@@ -239,25 +239,25 @@
       "scan_diagnostic": {
         "valid": true,
         "reason": "",
-        "age_s": 0.024541616439819336,
+        "age_s": 0.03699660301208496,
         "valid_fraction": 0.9268867924528302,
         "samples": 424,
-        "stamp": 1796863049.9874673
+        "stamp": 1796869320.7520816
       },
       "first_fault": {
         "reason": "tf_invalid",
-        "stamp": 1796863045.9452953,
+        "stamp": 1796869316.7392902,
         "scan": {
           "valid": true,
           "reason": "",
-          "age_s": 0.026104211807250977,
+          "age_s": 0.03519129753112793,
           "valid_fraction": 0.9268867924528302,
           "samples": 424,
-          "stamp": 1796863045.87207
+          "stamp": 1796869316.6826568
         },
         "odometry": {
           "accepted": {
-            "wheel": 587
+            "wheel": 593
           },
           "epoch": 0,
           "executor_model": "dedicated_input_publication",
@@ -266,21 +266,21 @@
           "geometry_id": 3136922388,
           "implementation": "native_cpp",
           "last_wheel_rejection": "",
-          "odometry_session": "3030131991658",
+          "odometry_session": "2355945452467",
           "output_error": "",
           "pipeline": {
-            "clock_delta_skew_s": 1.8100000000000002e-07,
-            "clock_ros_interval_s": 0.020222876,
-            "clock_steady_interval_s": 0.020222695000000002,
-            "fusion_tick_age_s": 0.019779373000346823,
-            "fusion_tick_interval_s": 0.020223999000336335,
-            "pending_oldest_stamp_age_s": 0.010170459747314453,
-            "pending_wheels": 1,
-            "pose_stamp_age_s": 0.036170244216918945,
-            "pose_updated_age_s": 0.019779373000346823,
-            "publish_finished_age_s": 0.0195243810003376,
+            "clock_delta_skew_s": -1.58e-07,
+            "clock_ros_interval_s": 0.019988333,
+            "clock_steady_interval_s": 0.019988491,
+            "fusion_tick_age_s": 7.207099997685873e-05,
+            "fusion_tick_interval_s": 0.01998656800014942,
+            "pending_oldest_stamp_age_s": null,
+            "pending_wheels": 0,
+            "pose_stamp_age_s": 0.018026113510131836,
+            "pose_updated_age_s": 7.207099997685873e-05,
+            "publish_finished_age_s": 0.01950783299980685,
             "publish_stage": 1,
-            "publish_stage_age_s": 1.0285000371368369e-05,
+            "publish_stage_age_s": 1.8303999695490347e-05,
             "publish_stage_names": [
               "idle",
               "snapshot",
@@ -289,44 +289,44 @@
               "valid_dds",
               "status_dds"
             ],
-            "publish_started_age_s": 1.0663000011845725e-05,
-            "publish_success_age_s": 0.01952467199998864,
-            "wheel_callback_age_s": 0.0029713120002270443,
-            "wheel_callback_lock_wait_s": 1.3199996828916483e-07,
+            "publish_started_age_s": 1.8512999758968363e-05,
+            "publish_success_age_s": 0.019508262999806902,
+            "wheel_callback_age_s": 0.010457868999765196,
+            "wheel_callback_lock_wait_s": 2.879996827687137e-07,
             "wheel_path": {
               "boot_id": 7,
-              "callback_age_from_receipt_monotonic_ns_s": 0.0004932519996145857,
-              "callback_age_from_sample_monotonic_ns_s": 0.00717355899996619,
-              "callback_age_from_uart_read_monotonic_ns_s": 0.0006186699997670075,
-              "callback_age_from_wheel_ipc_enqueue_monotonic_ns_s": 0.00042308399997637025,
-              "callback_age_from_wheel_worker_receive_monotonic_ns_s": 0.00029379599982348736,
-              "callback_monotonic_s": 3044.111674066,
-              "receipt_monotonic_ns": 3044111180814,
-              "sample_monotonic_ns": 3044104500507,
-              "sequence": 816,
-              "source_stamp_age_at_callback_s": 0.0072438716888427734,
+              "callback_age_from_receipt_monotonic_ns_s": 0.0009500239998487814,
+              "callback_age_from_sample_monotonic_ns_s": 0.007548809000127221,
+              "callback_age_from_uart_read_monotonic_ns_s": 0.0012450190001800365,
+              "callback_age_from_wheel_ipc_enqueue_monotonic_ns_s": 0.0007859299998926872,
+              "callback_age_from_wheel_worker_receive_monotonic_ns_s": 0.0004891280000265397,
+              "callback_monotonic_s": 2370.64565226,
+              "receipt_monotonic_ns": 2370644702236,
+              "sample_monotonic_ns": 2370638103451,
+              "sequence": 856,
+              "source_stamp_age_at_callback_s": 0.007651329040527344,
               "uart_poll_trace": {
-                "io_lock_wait_ns": 2301,
-                "poll_period_ns": 9201479,
-                "poll_started_monotonic_ns": 3044111042698,
-                "reader_wakeup_lag_ns": 97707,
+                "io_lock_wait_ns": 4710,
+                "poll_period_ns": 10007667,
+                "poll_started_monotonic_ns": 2370644375603,
+                "reader_wakeup_lag_ns": 127399,
                 "ros_wheel_worker": {
-                  "publish_cpu_ns": 207906,
-                  "publish_runqueue_ns": 0,
-                  "publish_wall_ns": 208954,
-                  "receive_period_ns": 29877443
+                  "publish_cpu_ns": 248754,
+                  "publish_runqueue_ns": 36925,
+                  "publish_wall_ns": 286237,
+                  "receive_period_ns": 20273919
                 },
                 "scheduler": {
-                  "runqueue_wait_ns": 8589,
-                  "runtime_ns": 300205,
-                  "switches": 3
+                  "runqueue_wait_ns": 31511,
+                  "runtime_ns": 252646,
+                  "switches": 2
                 }
               },
-              "uart_read_monotonic_ns": 3044111055396,
-              "wheel_ipc_enqueue_monotonic_ns": 3044111250982,
-              "wheel_worker_receive_monotonic_ns": 3044111380270
+              "uart_read_monotonic_ns": 2370644407241,
+              "wheel_ipc_enqueue_monotonic_ns": 2370644866330,
+              "wheel_worker_receive_monotonic_ns": 2370645163132
             },
-            "wheel_stamp_age_s": 0.010170459747314453
+            "wheel_stamp_age_s": 0.018026113510131836
           },
           "pose": {
             "x": 0.02784593488409136,
@@ -339,11 +339,11 @@
             "wheel": 0
           },
           "source": "wheel_only",
-          "stamp_ns": 1796863045818827781,
-          "stationary_seconds": 7.480599880218506,
+          "stamp_ns": 1796869316543204428,
+          "stationary_seconds": 8.116729974746704,
           "timing": {
-            "max_wheel_receipt_gap_s": 0.03950303500005248,
-            "max_wheel_transport_age_s": 0.003037517999928241
+            "max_wheel_receipt_gap_s": 0.04019552799991288,
+            "max_wheel_transport_age_s": 0.0027390879999984463
           },
           "tracking": true,
           "unknown_motion": false,
@@ -351,36 +351,36 @@
           "wheel_clock_model_version": 2,
           "wheel_input": "ros_topic_native",
           "wheel_rejection_codes": {},
-          "wheel_stamp_age_s": 0.010161161422729492,
+          "wheel_stamp_age_s": 0.018009662628173828,
           "wheel_yaw_rate": 0.0
         },
         "authorities": {
           "odom_to_base_sources": [
-            "e71e217334db247f00000000000000000000000000000000"
+            "7fbee7e5765aa0e800000000000000000000000000000000"
           ],
           "static_odom_sources": [],
           "map_to_odom_sources": [
-            "3e29b3ec390b21d000000000000000000000000000000000",
-            "fe74c38c837e2e5900000000000000000000000000000000"
+            "5e509dbaf3fcbe9d00000000000000000000000000000000",
+            "c6945711072c3db100000000000000000000000000000000"
           ],
           "static_sources": [
-            "3e29b3ec390b21d000000000000000000000000000000000",
-            "fe74c38c837e2e5900000000000000000000000000000000"
+            "5e509dbaf3fcbe9d00000000000000000000000000000000",
+            "c6945711072c3db100000000000000000000000000000000"
           ],
           "dynamic_sources": []
         },
         "camera": {
-          "stamp_ns": 1796863045901249708,
-          "oldest_age_ns": 29179733,
+          "stamp_ns": 1796869316694007536,
+          "oldest_age_ns": 83413026,
           "ready": true
         }
       },
-      "config_fingerprint": "aef0d5c164cc3d528e87159863e64894459b3a9ec2a71dba7b6deb8c4c2b2867",
+      "config_fingerprint": "05775c12674c79b90b2a8608b33155d619c68fd8955b7c4e6701854f6f07645d",
       "session": "integration"
     },
     "/navigation/session_status": {
       "session": "integration",
-      "stamp": 1796863050.1059155,
+      "stamp": 1796869320.8540301,
       "ready": false,
       "transform": [
         0.7195501169996061,
@@ -388,10 +388,10 @@
         0.0
       ],
       "reason": "odometry_reference_lost_start_new_session",
-      "config_fingerprint": "aef0d5c164cc3d528e87159863e64894459b3a9ec2a71dba7b6deb8c4c2b2867",
+      "config_fingerprint": "05775c12674c79b90b2a8608b33155d619c68fd8955b7c4e6701854f6f07645d",
       "map_pair_id": "9909610ecf0ae966467336554d4d86acd3dd856e00cf181b5a2f4a285d7667ab",
       "odometry_identity": [
-        "3030131991658",
+        "2355945452467",
         0,
         7
       ]
@@ -400,7 +400,7 @@
       "link": true,
       "transport": "binary",
       "boot_id": 7,
-      "host_session": 595381165,
+      "host_session": 3062460805,
       "geometry_id": 3136922388,
       "geometry_matches": true,
       "mode": "IDLE",
@@ -408,22 +408,22 @@
       "reason": 0,
       "pending_nonce": 0,
       "auto_enabled": true,
-      "firmware_uptime_ms": 18563,
+      "firmware_uptime_ms": 19693,
       "auto_ready": false,
-      "sample_ros_ns": 1796863050116502170,
-      "uart_age_ms": 9.134589,
+      "sample_ros_ns": 1796869320918006316,
+      "uart_age_ms": 3.781619,
       "clock_frozen": true,
       "clock": {
         "model_version": 2,
-        "rate_ppm": -43.21908620535396,
-        "base_rate_ppm": -1.1930195386521518,
-        "fit_count": 6,
-        "sync_rejected": 0
+        "rate_ppm": -13.942267173202708,
+        "base_rate_ppm": 0.14483282680157572,
+        "fit_count": 7,
+        "sync_rejected": 6
       },
       "protocol_compatible": true,
       "telemetry_dropped": 0,
-      "telemetry_process_pid": 369,
-      "wheel_process_pid": 401,
+      "telemetry_process_pid": 303,
+      "wheel_process_pid": 334,
       "uart_diagnostics": null,
       "uart_diagnostics_age_s": null,
       "crc_errors": 0,

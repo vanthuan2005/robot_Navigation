@@ -34,6 +34,8 @@ Scan và giới hạn marking/raytrace costmap cùng lấy dải đo từ `confi
 - [config/deployment.yaml](config/deployment.yaml): ROS domain, đường dẫn Jetson, image và profile DDS từng máy.
 - [maps/active](maps/active): YAML, PGM và manifest checksum; không cần `.db`.
 
+`docs/map_origin.json` lưu nguồn gốc bản đồ đã dựng trước đây nên còn tên `rtabmap.db`. Đây là hồ sơ lịch sử; runtime không đọc tệp database đó và không chạy RTAB-Map.
+
 `runtime/` chỉ chứa tham số ROS sinh ra, chẩn đoán và thông tin phiên. Pose được ghi để đối chiếu, **không bao giờ tự nạp lại**. Mỗi phiên mới phải chọn lại vị trí/hướng thật.
 
 Kiểm tra cấu hình và map, chưa mở thiết bị:
@@ -72,19 +74,19 @@ Lệnh sau **chỉ xem trước** đồng bộ mã; chưa đụng dịch vụ c�
 
 Khi quyết định triển khai, dùng `./tools/robot deploy --apply`. Đích mặc định là `/mnt/data/robot_Navigation`, không phải workspace cũ. `build/install/log/runtime` được loại khỏi rsync.
 
-Trên Jetson, dùng base image Humble đã kiểm chứng với kernel/librealsense hiện tại. Ví dụ với base camera/localization đã có trên máy:
+Trên Jetson, chọn base Humble chỉ chứa camera/SDK tương thích với kernel/librealsense hiện tại. Ví dụ tag base camera của hệ thống trước là `robot-ros:humble-jetson`; cần kiểm tra nội dung image trên Jetson trước khi dùng. Các image navigation/localization cũ kế thừa thêm RTAB/VO nên không dùng làm base cho dự án này:
 
 ```bash
 cd /mnt/data/robot_Navigation
 docker build -f deployment/Dockerfile \
-  --build-arg BASE_IMAGE=robot-ros:humble-jetson-localization \
+  --build-arg BASE_IMAGE=robot-ros:humble-jetson \
   --build-arg BUILD_ROLE=jetson --build-arg INSTALL_REALSENSE=false \
   -t rn-runtime:humble .
 docker tag rn-runtime:humble rn-sensors:humble
 ./tools/robot build --role jetson
 ```
 
-`INSTALL_REALSENSE=false` giữ SDK/driver trong base đã thử; không tự thay SDK trên Nano. Các tag image có thể đổi trong `config/deployment.yaml`.
+`INSTALL_REALSENSE=false` giữ SDK/driver trong base camera; không tự thay SDK trên Nano. Các tag image có thể đổi trong `config/deployment.yaml`.
 
 Mẫu udev ở `deployment/99-rn-camera.rules`; chỉ cài ở bước triển khai nếu cần quyền truy cập camera. CLI thêm nhóm của thiết bị vào container, không chạy toàn bộ stack với `--privileged`.
 

@@ -7,7 +7,7 @@ sys.path.insert(0,str(ROOT/'ros2_ws/src/rn_safety/scripts'))
 from runtime_config import RuntimeConfig
 
 def run(args,**kw):return subprocess.run(args,check=True,**kw)
-def output(args):return subprocess.check_output(args,text=True).strip()
+def output(args):return subprocess.check_output(args,universal_newlines=True).strip()
 def names():return set(output(['docker','ps','--format','{{.Names}}']).splitlines())
 def image_exists(image):run(['docker','image','inspect',image],stdout=subprocess.DEVNULL)
 def docker_env(c,role):

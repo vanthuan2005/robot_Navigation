@@ -28,3 +28,7 @@ Không chuyển build/install/log/runtime/backup/bag/database và kết quả �
 Mã gốc đã có thử encoder theo dõi riêng 3 phút và test chặn publication. Những số liệu đó không được dùng làm nghiệm thu phần cứng của repo mới. Repo mới được build/test cách ly trên laptop; chưa thay dịch vụ Jetson, chưa thử chuyển động hoặc flash firmware ở đợt tách này.
 
 Lần áp dụng lên robot cần dừng stack cũ, build ARM từ nguồn mới, kiểm tra nguồn TF/UART/camera, chọn pose mới và đo khi đứng yên rồi mới thử đích gần với nút dừng tại robot. Lỗi gián đoạn xử lý 3,75 giây trước đây chưa có bằng chứng xác định hết nguyên nhân gốc.
+
+## Sửa tham chiếu image kế thừa
+
+Hướng dẫn build ban đầu đã để sót tag base localization cũ. Tag đó kế thừa RTAB/VO dù launch rn_* không sử dụng, nên đã đổi ví dụ sang base camera. Dockerfile mặc định bắt đầu từ ros:humble-ros-base và chỉ liệt kê các dependency cần cho encoder/depth/Nav2. Nội dung base camera tùy chỉnh trên Jetson chưa được kiểm chứng trong đợt này. Hồ sơ map_origin.json được giữ để truy xuất nguồn gốc bản đồ, không phải cấu hình định vị runtime.
