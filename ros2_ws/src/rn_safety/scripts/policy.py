@@ -57,9 +57,11 @@ class NavigationPolicy:
             return False
 
     def base(self, data, now):
+        flags = data.get('flags', 0)
+        ps3_ready = data.get('ps3_optional') is True or bool(flags & 1) and not bool(flags & 2)
         valid = (data.get('link') is True and data.get('geometry_matches') is True and
-                 data.get('protocol_compatible') is True and bool(data.get('flags', 0) & 1) and
-                 data.get('auto_enabled') is True and not bool(data.get('flags', 0) & (2|4|32|128)) and
+                 data.get('protocol_compatible') is True and ps3_ready and
+                 data.get('auto_enabled') is True and not bool(flags & (4|32|128)) and
                  data.get('mode') in ('IDLE', 'MANUAL', 'AUTO'))
         self.observe('base', valid, now)
         self.base_mode = data.get('mode', 'UNKNOWN')

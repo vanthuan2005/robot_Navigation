@@ -1,0 +1,194 @@
+#!/usr/bin/python3
+"""Connect to the configured hotspot, or update DDS peers after DHCP changes."""
+import argparse
+import getpass
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def nmcli(args, password=''):
+    result = subprocess.run(['nmcli'] + args, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, universal_newlines=True)
+    if result.returncode:
+        message = result.stderr.strip() or 'NetworkManager command failed'
+        if password:
+            message = message.replace(password, '[redacted]')
+        raise ValueError(message)
+    return result.stdout.strip()
+
+
+def require_stopped():
+    result = subprocess.check_output(
+        ['docker', 'ps', '--format', '{{.Names}}'], universal_newlines=True)
+    conflicts = set(result.splitlines()) & {'rn-camera', 'rn-navigation', 'rn-rviz'}
+    if conflicts:
+        raise ValueError('Stop RN containers before changing network/config: ' +
+                         ', '.join(sorted(conflicts)))
+
+
+def ipv4_settings(config, role):
+    settings = config.get('ipv4', {}).get(role, {'method': 'auto'})
+    method = settings['method']
+    if method == 'auto':
+        return ['ipv4.method', 'auto', 'ipv4.addresses', '',
+                'ipv4.gateway', '', 'ipv4.dns', '', 'ipv4.may-fail', 'no']
+    if method != 'manual':
+        raise ValueError('Unsupported IPv4 method: ' + str(method))
+    interface = ipaddress.IPv4Interface(settings['address'])
+    gateway = ipaddress.IPv4Address(settings['gateway'])
+    dns = ipaddress.IPv4Address(settings['dns'])
+    if (interface.ip in (interface.network.network_address, interface.network.broadcast_address)
+            or gateway not in interface.network or gateway == interface.ip):
+        raise ValueError('Invalid static IPv4 address/gateway')
+    return ['ipv4.method', 'manual', 'ipv4.addresses', str(interface),
+            'ipv4.gateway', str(gateway), 'ipv4.dns', str(dns), 'ipv4.may-fail', 'no']
+
+
+def connect(config, role):
+    require_stopped()
+    ip_settings = ipv4_settings(config, role)
+    interface = config['interfaces'][role]
+    ssid, name = config['ssid'], config['connection_name']
+    # Never choose a similar-looking SSID: spaces and case are significant.
+    visible = nmcli(['-t', '--escape', 'no', '-f', 'SSID', 'device', 'wifi',
+                     'list', 'ifname', interface, '--rescan', 'yes']).splitlines()
+    if ssid not in visible:
+        raise ValueError('Configured SSID is not visible: ' + repr(ssid))
+    secret = (ROOT / config['password_file']).resolve()
+    secret.relative_to(ROOT / 'runtime')
+    if secret.exists():
+        if secret.stat().st_mode & 0o077:
+            raise ValueError('Password file must be private: chmod 600 ' + str(secret))
+        password = secret.read_text().rstrip('\r\n')
+    else:
+        password = getpass.getpass('Wi-Fi password for ' + ssid + ': ')
+    size = len(password.encode('utf-8'))
+    if not (8 <= size <= 63 or size == 64 and re.fullmatch('[0-9a-fA-F]+', password)):
+        raise ValueError('Invalid WPA password length/format')
+    profiles = nmcli(['-t', '--escape', 'no', '-f', 'NAME', 'connection', 'show']).splitlines()
+    if name not in profiles:
+        nmcli(['connection', 'add', 'type', 'wifi', 'ifname', interface,
+               'con-name', name, 'ssid', ssid, 'connection.autoconnect', 'no'])
+    nmcli(['connection', 'modify', name, 'connection.interface-name', interface,
+           '802-11-wireless.ssid', ssid, '802-11-wireless-security.key-mgmt', 'wpa-psk',
+           '802-11-wireless-security.psk-flags', '0',
+           '802-11-wireless-security.psk', password,
+           '802-11-wireless.powersave', '2', 'ipv6.method', 'auto'] + ip_settings, password)
+    print('Connecting ' + interface + ' to ' + repr(ssid) +
+          '; an existing SSH connection may disconnect.', flush=True)
+    print(nmcli(['--wait', '30', 'connection', 'up', name, 'ifname', interface]))
+    nmcli(['connection', 'modify', name, 'connection.autoconnect', 'yes',
+           'connection.autoconnect-priority', '100'])
+    print(nmcli(['-f', 'GENERAL.CONNECTION,IP4.ADDRESS', 'device', 'show', interface]))
+
+
+def repair(config, role, connection):
+    if os.geteuid() != 0:
+        raise ValueError('Run this operation with sudo; NetworkManager requires administrator access')
+    require_stopped()
+    ip_settings = ipv4_settings(config, role)
+    interface = config['interfaces'][role]
+    uuid = nmcli(['-g', 'connection.uuid', 'connection', 'show', connection])
+    ssid = nmcli(['-g', '802-11-wireless.ssid', 'connection', 'show', uuid])
+    if ssid != config['ssid']:
+        raise ValueError('Selected profile is for a different SSID: ' + repr(ssid))
+    profiles = nmcli(['-t', '--escape', 'no', '-f', 'UUID,TYPE', 'connection', 'show'])
+    changes = []
+    for line in profiles.splitlines():
+        other, kind = line.split(':', 1)
+        if kind not in ('wifi', '802-11-wireless') or other == uuid:
+            continue
+        old = nmcli(['-g', 'connection.autoconnect', 'connection', 'show', other])
+        changes.append({'uuid': other, 'autoconnect': old})
+    backup = ROOT / 'runtime/wifi-repair-backup.json'
+    backup.parent.mkdir(exist_ok=True)
+    # Keep the original fallback settings for an explicit manual rollback.
+    if not backup.exists():
+        backup.write_text(json.dumps(changes, indent=2) + '\n')
+    ip_backup = ROOT / 'runtime/wifi-ipv4-before-repair.json'
+    if not ip_backup.exists():
+        fields = ['ipv4.method', 'ipv4.addresses', 'ipv4.gateway', 'ipv4.dns']
+        previous = {field: nmcli(['-g', field, 'connection', 'show', uuid]) for field in fields}
+        ip_backup.write_text(json.dumps({'uuid': uuid, 'settings': previous}, indent=2) + '\n')
+    nmcli(['connection', 'modify', uuid, 'connection.interface-name', interface,
+           'connection.autoconnect', 'yes', 'connection.autoconnect-priority', '100',
+           'connection.autoconnect-retries', '0', '802-11-wireless.powersave', '2'] + ip_settings)
+    for entry in changes:
+        nmcli(['connection', 'modify', entry['uuid'], 'connection.autoconnect', 'no'])
+    print('Disabled automatic fallback to other Wi-Fi profiles; profiles were not deleted.', flush=True)
+    print('Power saving disabled; IPv4 settings: ' + str(config.get('ipv4', {}).get(role, {'method': 'auto'})), flush=True)
+    print(nmcli(['--wait', '45', 'connection', 'up', uuid, 'ifname', interface]))
+    print(nmcli(['-f', 'GENERAL.CONNECTION,IP4.ADDRESS', 'device', 'show', interface]))
+
+
+def peers(config, laptop_ip, jetson_ip):
+    require_stopped()
+    laptop_ip, jetson_ip = str(ipaddress.IPv4Address(laptop_ip)), str(ipaddress.IPv4Address(jetson_ip))
+    if laptop_ip == jetson_ip:
+        raise ValueError('Laptop and Jetson must have different addresses')
+    deployment = ROOT / 'config/deployment.yaml'
+    contents = deployment.read_text()
+    pattern = r'(?m)^(  ssh:\s*)([A-Za-z0-9_.-]+)@[^\s]+\s*$'
+    if len(re.findall(pattern, contents)) != 1:
+        raise ValueError('Expected exactly one jetson SSH target in deployment.yaml')
+    updated = re.sub(pattern, lambda m: m[1] + m[2] + '@' + jetson_ip, contents)
+    documents = []
+    for role, peer in [('laptop', jetson_ip), ('jetson', laptop_ip)]:
+        path = ROOT / 'deployment/dds' / (role + '.xml')
+        tree = ET.parse(str(path))
+        interface = tree.find('.//NetworkInterface')
+        peer_list = tree.find('.//Peers')
+        if interface is None or peer_list is None:
+            raise ValueError('Invalid DDS configuration: ' + str(path))
+        interface.set('name', config['interfaces'][role])
+        peer_list.clear()
+        for address in ['127.0.0.1', peer]:
+            ET.SubElement(peer_list, 'Peer', Address=address)
+        documents.append((path, ET.tostring(tree.getroot(), encoding='unicode') + '\n'))
+    # Keep backups outside Git; copy the resulting YAML/XML to the other machine.
+    backup = ROOT / 'runtime/network-backup'
+    backup.mkdir(parents=True, exist_ok=True)
+    for path, text in [(deployment, updated)] + documents:
+        (backup / path.name).write_text(path.read_text())
+        path.write_text(text)
+    print('Peers updated: laptop=' + laptop_ip + ', Jetson=' + jetson_ip)
+    print('Deploy these configuration files to Jetson before starting a new session.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='action')
+    connection = commands.add_parser('connect')
+    connection.add_argument('--role', choices=['laptop', 'jetson'], required=True)
+    repair_command = commands.add_parser('repair')
+    repair_command.add_argument('--role', choices=['laptop', 'jetson'], required=True)
+    repair_command.add_argument('--connection', required=True)
+    peer = commands.add_parser('peers')
+    peer.add_argument('--laptop-ip', required=True)
+    peer.add_argument('--jetson-ip', required=True)
+    args = parser.parse_args()
+    config = json.loads((ROOT / 'config/wifi.json').read_text())
+    if args.action == 'connect':
+        connect(config, args.role)
+    elif args.action == 'repair':
+        repair(config, args.role, args.connection)
+    elif args.action == 'peers':
+        peers(config, args.laptop_ip, args.jetson_ip)
+    else:
+        parser.error('Choose connect, repair or peers')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        print(str(error), file=sys.stderr)
+        sys.exit(2)

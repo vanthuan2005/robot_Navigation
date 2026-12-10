@@ -14,7 +14,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 SCRIPTS=ROOT/'ros2_ws/src/rn_base/scripts'
 sys.path.insert(0,str(SCRIPTS))
-from base_protocol import CAPABILITIES, VERSION, Decoder,Mode,Packet,Record,Type,cobs_encode,cobs_decode,crc16,newer
+from base_protocol import CAPABILITIES, CAP_PS3_OPTIONAL, VERSION, Decoder,Mode,Packet,Record,Type,cobs_encode,cobs_decode,crc16,newer
 from base_host import HELLO, LINK_DIAGNOSTICS, HostPolicy,SerialPort,STATUS
 
 
@@ -103,6 +103,23 @@ class WireTest(unittest.TestCase):
 
 
 class HostDeadmanTest(unittest.TestCase):
+    def test_optional_ps3_requires_firmware_capability(self):
+        self.status(1.01,Mode.IDLE,flags=64|2)
+        self.assertTrue(self.host.request_auto(1.02))
+        self.host.cancel()
+        self.hello(1.03,capabilities=CAPABILITIES & ~CAP_PS3_OPTIONAL)
+        self.status(1.04,Mode.IDLE,flags=64|2)
+        self.assertFalse(self.host.request_auto(1.05))
+        self.status(1.06,Mode.IDLE,flags=65)
+        self.assertTrue(self.host.request_auto(1.07))
+
+    def test_optional_ps3_still_blocks_estop_fault_recording_and_handover(self):
+        for mode,flags in [(Mode.ESTOP,64|2),(Mode.IDLE,64|4),(Mode.IDLE,64|32),(Mode.MANUAL,64|128)]:
+            self.setUp();self.status(1.01,mode,flags=flags)
+            self.assertFalse(self.host.request_auto(1.02))
+        self.host.disconnect()
+        self.assertFalse(self.host.ps3_optional)
+
     def setUp(self):
         self.host=HostPolicy(123,enable_auto=True,session=7)
         self.seq=0

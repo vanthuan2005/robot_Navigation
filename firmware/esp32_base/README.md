@@ -4,6 +4,20 @@ Production environment: `esp32dev_v2`, Arduino ESP32, binary UART0 at 460800 bau
 The environment name is retained for existing build/deployment commands; there
 is no ASCII environment or build-time protocol selector.
 
+AUTO no longer requires PS3 connection or unlock. Firmware advertises
+`CAP_PS3_OPTIONAL` (bit 16); updated Jetson code only relaxes the PS3 gate when
+this capability is received from the board. Flash this firmware and update
+`rn_base` and `rn_safety` together. Existing boards without the capability keep
+the old host-side PS3 requirement.
+
+Connected PS3 D-Pad/START takeover and X emergency stop remain available.
+Disconnect or lock stops MANUAL, but does not revoke a healthy AUTO lease.
+An unconnected controller cannot issue stale manual commands. Motor faults and
+ESTOP remain latched, with the existing local START acknowledgement; RViz cannot
+clear them. Heartbeat, command, permit, stationary arming and control-loop
+watchdogs are unchanged. This change has not yet been flashed or accepted on
+physical hardware.
+
 | File | Responsibility |
 |---|---|
 | `src/main.cpp` | Hardware setup and the ordered application loop |

@@ -11,7 +11,7 @@ import termios
 from collections import deque
 from statistics import median
 
-from base_protocol import CAP_AUTO_SAFETY, CAP_REMOTE_AUTO_ARM, VERSION, Mode, Record, Type, newer
+from base_protocol import CAP_AUTO_SAFETY, CAP_REMOTE_AUTO_ARM, CAP_PS3_OPTIONAL, VERSION, Mode, Record, Type, newer
 
 STATUS = struct.Struct('<IIIBBH')
 WHEELS = struct.Struct('<iihhhhBBH')
@@ -136,6 +136,7 @@ class HostPolicy:
         self.mode=Mode.IDLE; self.flags=0; self.reason=0; self.board_session=0
         self.geometry_matches=False; self.board_nonce=0
         self.protocol_compatible=False
+        self.ps3_optional=False
         self.nonce=0; self.request_at=0.; self.request_seen=False
         self.permit=False; self.permit_at=-math.inf
         self.command=None; self.command_at=-math.inf
@@ -170,6 +171,7 @@ class HostPolicy:
                     self.cancel(); self.permit=False; self.permit_at=-math.inf
                 self.boot=packet.session; self.rx_sequence=None
                 self.protocol_compatible=False
+                self.ps3_optional=False
         elif (packet.type not in (Type.WHEEL_STATE,Type.RECORD_CONTROL,Type.LINK_DIAGNOSTICS) or
               self.boot is None or packet.session!=self.boot):
             return False
@@ -186,6 +188,7 @@ class HostPolicy:
             minimum,maximum,capabilities=HELLO.unpack(packet.payload)
             required=CAP_AUTO_SAFETY|CAP_REMOTE_AUTO_ARM
             self.protocol_compatible=minimum<=VERSION<=maximum and capabilities&required==required
+            self.ps3_optional=self.protocol_compatible and bool(capabilities&CAP_PS3_OPTIONAL)
             if not self.protocol_compatible:
                 self.cancel()
         elif packet.type==Type.MODE_STATUS:
@@ -212,7 +215,8 @@ class HostPolicy:
         return (self.boot is not None and 0<=now-self.status_at<.3 and
                 self.geometry_matches and self.board_session==self.session and
                 self.protocol_compatible and bool(self.flags&64) and
-                bool(self.flags&1) and not self.flags&(4|32|128) and self.mode!=Mode.ESTOP)
+                (self.ps3_optional or bool(self.flags&1) and not self.flags&2) and
+                not self.flags&(4|32|128) and self.mode!=Mode.ESTOP)
 
     def permission(self, now):
         odom_ok=not self.require_odometry or (self.odom_valid and 0<=now-self.odom_at<.2)

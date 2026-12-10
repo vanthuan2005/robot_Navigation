@@ -51,6 +51,56 @@ Thay IP/interface trong `deployment/dds/*.xml` theo mạng thực tế; địa c
 
 ## Build trên laptop
 
+### Đổi Wi-Fi/hotspot
+
+`config/wifi.json` chứa SSID và interface từng máy. Tên SSID phân biệt chữ
+hoa/thường và dấu cách; `Hihi` khác `Hi Hi`. Mật khẩu không nằm trong Git:
+`tools/wifi connect` đọc `runtime/wifi-password.txt` (quyền `600`) hoặc hỏi
+mật khẩu trực tiếp nếu file chưa có. Sau khi kết nối thành công, NetworkManager
+lưu profile `rn-hotspot` và bật tự kết nối. Lệnh chỉ chạy khi các container RN
+trên máy đó đã dừng.
+
+Hotspot `Hi Hi` hiện dùng laptop DHCP (`172.20.10.2`) và Jetson IPv4 cố định
+`172.20.10.3/28`, gateway/DNS `172.20.10.1`, để tránh lỗi DHCP lặp trên Jetson.
+Địa chỉ `.3` phải dành riêng cho robot; nếu thay hotspot hoặc địa chỉ bị thiết
+bị khác sử dụng, sửa phần `ipv4` và cập nhật peers tương ứng. Đổi Jetson về
+DHCP bằng `"method": "auto"` rồi áp dụng lại. Công cụ lưu cấu hình IPv4 trước
+khi sửa ở `runtime/wifi-ipv4-before-repair.json`.
+
+Dừng phiên robot và viewer trước khi đổi mạng. Trên từng máy chạy:
+
+```bash
+./tools/wifi connect --role jetson  # chạy trực tiếp trên Jetson
+./tools/wifi connect --role laptop # chạy trên laptop
+```
+
+SSH có thể mất kết nối khi đổi Wi-Fi. Dùng terminal trực tiếp trên Jetson để
+xem địa chỉ mới qua `ip -brief address`. Khi hai máy cùng ở hotspot, trên laptop
+cập nhật IP thực tế (thay các địa chỉ ví dụ):
+
+```bash
+./tools/wifi peers --laptop-ip 192.168.43.10 --jetson-ip 192.168.43.20
+./tools/robot deploy --apply
+```
+
+Nếu Jetson tự quay về Wi-Fi cũ sau khi rớt hotspot, giữ LAN để quản trị, dừng
+stack và chạy trên Jetson với tên profile NetworkManager thực tế:
+
+```bash
+sudo ./tools/wifi repair --role jetson --connection 'Hi Hi 3'
+```
+
+Lệnh này tắt tiết kiệm điện Wi-Fi, yêu cầu có IPv4, ưu tiên hotspot và tắt tự
+kết nối các profile Wi-Fi khác. Không xóa profile, không thay cấu hình Ethernet.
+Trạng thái tự kết nối cũ được lưu ở `runtime/wifi-repair-backup.json`; có thể
+khôi phục từng profile bằng `sudo nmcli connection modify UUID
+connection.autoconnect yes` nếu trước đó nó được bật.
+
+Lệnh `peers` cập nhật SSH trong `config/deployment.yaml` và cả hai XML DDS;
+không tự đoán địa chỉ DHCP. Nếu interface khác cấu hình, sửa `config/wifi.json`
+trước. Hotspot phải cho phép các thiết bị liên lạc với nhau. Không cần build
+lại image hoặc nạp ESP32; khởi động phiên mới và đặt lại pose sau khi đổi mạng.
+
 Tạo image từ Dockerfile độc lập:
 
 ```bash
@@ -98,6 +148,14 @@ Có mẫu systemd, nhưng chưa được cài hay enable:
 ```
 
 ## Vận hành hai bước
+
+Firmware mới hỗ trợ AUTO không cần kết nối/mở khóa PS3. Jetson chỉ bỏ điều kiện
+này khi ESP32 quảng bá capability `CAP_PS3_OPTIONAL`; firmware cũ vẫn yêu cầu
+PS3 như trước. Cần nạp firmware mới và cập nhật `rn_base`/`rn_safety` cùng nhau.
+Tay cầm còn kết nối vẫn có thể giành quyền điều khiển bằng D-Pad/START và dừng
+khẩn bằng X. Mất PS3 trong MANUAL vẫn dừng bánh. Dừng khẩn/lỗi động cơ vẫn chốt;
+thao tác xác nhận tại robot bằng START giữ nguyên, không có xóa ESTOP từ RViz.
+Các watchdog UART, odometry, depth/scan, TF và permit vẫn bắt buộc cho AUTO.
 
 Sau khi dừng stack cũ một cách rõ ràng và xác nhận thiết bị:
 

@@ -44,8 +44,8 @@ void setup() {
     Serial.begin(460800);
     bootId=esp_random();if(!bootId) bootId=1;
     const bool speedReady=speedControlInit();
-    const bool controllerReady=ps3ControlInit();
-    ready=speedReady && controllerReady;
+    ps3ControlInit(); // Optional manual controller; AUTO does not require Bluetooth.
+    ready=speedReady;
 }
 
 // Keep the stage order and the single loop timestamp below unchanged.

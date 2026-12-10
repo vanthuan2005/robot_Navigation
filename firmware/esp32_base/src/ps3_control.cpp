@@ -106,7 +106,7 @@ bool ps3ControlInit()
     Ps3.attachOnDisconnect(onDisconnect);
     if (!Ps3.begin())
     {
-        ROBOT_PRINTLN("Loi khoi tao Bluetooth PS3. Robot dang khoa.");
+        ROBOT_PRINTLN("Loi khoi tao Bluetooth PS3. Dieu khien tay khong kha dung; AUTO dung permit UART.");
         return false;
     }
     ROBOT_PRINT("Dia chi Bluetooth ESP32 de ghep PS3: ");

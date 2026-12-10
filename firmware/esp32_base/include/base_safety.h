@@ -135,11 +135,14 @@ public:
             if(now!=estopAt && input.start && input.connected && !input.locked && !input.manual && stationary) leave(OK);
             return;
         }
-        if(!input.connected || input.locked) {
+        const bool manualReady=input.connected && !input.locked;
+        // AUTO uses the host permit/watchdogs; PS3 is an optional manual input.
+        // Loss of manual control must still stop MANUAL, including a handover.
+        if(!manualReady && mode!=AUTO && !pending) {
             leave(PS3_LOST); manualTakeover=false; return;
         }
         if(mode==AUTO && input.recording) {leave(PERMIT_REVOKED);return;}
-        if(mode==AUTO && (input.manual || input.start)) {
+        if(mode==AUTO && input.connected && (input.manual || input.start)) {
             const float oldLeft=left, oldRight=right;
             leave(PS3_TAKEOVER); mode=MANUAL; manualTakeover=true;
             left=oldLeft;right=oldRight;
@@ -150,7 +153,8 @@ public:
             const bool neutralTargets=isfinite(input.leftRpm) && isfinite(input.rightRpm) &&
                 fabsf(input.leftRpm)<.01f && fabsf(input.rightRpm)<.01f &&
                 fabsf(left)<.01f && fabsf(right)<.01f;
-            if(!manualTakeover && !input.start && !input.manual && !input.recording && stationary && neutralTargets) {
+            const bool manualConflict=input.connected && (input.start || input.manual);
+            if(!manualTakeover && !manualConflict && !input.recording && stationary && neutralTargets) {
                 mode=AUTO; reason=OK; pending=false; haveCommand=false; armedAt=now;
                 left=right=desiredLeft=desiredRight=0; manualTakeover=false;
             } else {

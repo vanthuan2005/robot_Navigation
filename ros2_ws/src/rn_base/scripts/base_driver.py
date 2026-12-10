@@ -174,7 +174,7 @@ class BaseDriver(Node):
     def request_auto(self, request, response):
         response.success=self.port is not None and self.policy.request_auto(time.monotonic())
         response.message=('Requested AUTO; waiting for stationary MCU acknowledgement, no PS3 START required'
-                          if response.success else 'Requires enable_auto, fresh local permit, matching geometry, live board and PS3')
+                          if response.success else 'Requires enable_auto, fresh permit/odometry, matching geometry and live board; PS3 required only by legacy firmware')
         return response
 
     @serialized_io
@@ -219,6 +219,7 @@ class BaseDriver(Node):
                 mode=Mode(mode).name,flags=flags,reason=reason,pending_nonce=nonce,
                 auto_enabled=self.policy.enable_auto,firmware_uptime_ms=packet.uptime,
                 auto_ready=self.policy.permission(now),
+                ps3_optional=self.policy.ps3_optional,
                 sample_ros_ns=sample_ros_ns, uart_age_ms=uart_age_ms, clock_frozen=self.mcu_clock.frozen,
                 clock=self.mcu_clock.diagnostics(),
                 protocol_compatible=self.policy.protocol_compatible,

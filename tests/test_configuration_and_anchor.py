@@ -41,6 +41,13 @@ class AnchorTests(unittest.TestCase):
   for args in [('odom',10,10,(1,2,0),(0,0,0,1)),('map',8,10,(1,2,0),(0,0,0,1)),('map',10,10,(1,2,0),(.1,0,0,1))]:
    with self.assertRaises(ValueError):validate_pose(*args)
 class SafetyTests(unittest.TestCase):
+ def test_optional_ps3_uses_advertised_firmware_capability(self):
+  p=NavigationPolicy();self.healthy(p,1)
+  d={'link':True,'geometry_matches':True,'protocol_compatible':True,'auto_enabled':True,'flags':66,'mode':'IDLE','ps3_optional':True}
+  p.base(d,1);self.assertTrue(p.prepare(1)[0])
+  for extra in [4,32,128]:
+   q=NavigationPolicy();self.healthy(q,1);q.base(dict(d,flags=66|extra),1);self.assertFalse(q.prepare(1)[0])
+  q=NavigationPolicy();self.healthy(q,1);q.base(dict(d,ps3_optional=False),1);self.assertFalse(q.prepare(1)[0])
  def healthy(self,p,t):
   for name in ['wheel','odom','scan','tf','remote','camera','runtime']:p.observe(name,True,t)
   p.wheel([0,0],[0,0]);p.base({'link':True,'geometry_matches':True,'protocol_compatible':True,'auto_enabled':True,'flags':65,'mode':'AUTO' if p.armed else 'IDLE'},t)

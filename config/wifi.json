@@ -1,0 +1,18 @@
+{
+  "ssid": "Hi Hi",
+  "connection_name": "rn-hotspot",
+  "password_file": "runtime/wifi-password.txt",
+  "interfaces": {
+    "laptop": "wlp61s0",
+    "jetson": "wlan0"
+  },
+  "ipv4": {
+    "laptop": {"method": "auto"},
+    "jetson": {
+      "method": "manual",
+      "address": "172.20.10.3/28",
+      "gateway": "172.20.10.1",
+      "dns": "172.20.10.1"
+    }
+  }
+}

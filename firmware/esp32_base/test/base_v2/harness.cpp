@@ -99,7 +99,28 @@ static void tests() {
     }
     {
         Controller c;arm(c);c.packet(cmd(),110);auto i=neutral();i.connected=false;c.tick(120,i);
-        assert(c.mode==IDLE && c.left==0);i.connected=true;c.tick(140,i);assert(c.mode!=AUTO);
+        assert(c.mode==AUTO && c.left>0);i.connected=true;c.tick(140,i);assert(c.mode==AUTO);
+    }
+    {
+        // Arm with no PS3, including stale button bits from a lost connection.
+        Controller c;Inputs i;i.manual=true;i.start=true;
+        c.tick(1,i);c.tick(101,i);handshake(c,101);c.packet(request(),102);c.tick(102,i);
+        assert(c.mode==AUTO);c.packet(cmd(),110);c.tick(120,i);assert(c.left>0);
+        for(unsigned t=140;t<=420;t+=20)c.tick(t,i);
+        assert(c.mode==IDLE && c.left==0 && c.nonce==0); // Watchdog still stops AUTO.
+        c.tick(440,i);assert(c.mode==IDLE); // Reconnection/neutral is not consent.
+    }
+    {
+        Controller c;arm(c);auto i=neutral();i.locked=true;c.packet(cmd(),110);c.tick(120,i);
+        assert(c.mode==AUTO); // PS3 unlock is not an AUTO prerequisite.
+        i.emergency=true;c.tick(140,i);assert(c.mode==ESTOP && c.left==0);
+        i.emergency=false;i.connected=false;i.start=true;c.tick(160,i);
+        assert(c.mode==ESTOP); // No remote or disconnected-button ESTOP reset.
+    }
+    {
+        Controller c;auto i=neutral();i.manual=true;i.leftRpm=i.rightRpm=20;
+        c.tick(1,i);assert(c.mode==MANUAL && c.left==20);
+        i.connected=false;c.tick(21,i);assert(c.mode==IDLE && c.left==0);
     }
     {
         Controller c;arm(c);auto i=neutral();c.packet(cmd(),110);c.tick(120,i);
@@ -168,7 +189,7 @@ static void tests() {
         assert(r.update(1006,true,true)==basewire::REC_STOP);
     }
     std::cout<<"PASS: CRC/COBS, stationary remote consent, fresh command watchdog, replay, session, "
-                "PS3 takeover/disconnect, ESTOP latch, limits, recording ACK lifecycle\n";
+                "optional PS3 AUTO, manual disconnect stop, ESTOP latch, limits, recording ACK lifecycle\n";
 }
 
 static int simulator(int fd,int controls) {
