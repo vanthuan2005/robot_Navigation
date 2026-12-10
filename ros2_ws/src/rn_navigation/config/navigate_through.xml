@@ -1,10 +1,15 @@
 <root main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
-    <PipelineSequence name="NavigateThroughWithReplanning">
-      <RateController hz="1.0">
-        <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="GridBased"/>
-      </RateController>
-      <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="goal_checker"/>
-    </PipelineSequence>
+    <RecoveryNode name="StopWaitAndRetry" number_of_retries="18">
+      <PipelineSequence name="NavigateThroughWithReplanning">
+        <RateController hz="1.0">
+          <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="GridBased"/>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="goal_checker"/>
+      </PipelineSequence>
+      <Delay delay_msec="2000">
+        <AlwaysSuccess/>
+      </Delay>
+    </RecoveryNode>
   </BehaviorTree>
 </root>

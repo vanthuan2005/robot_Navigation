@@ -1,0 +1,61 @@
+%% Lưu đồ theo mã nguồn robot_Navigation, ngày 10/12/2026.
+flowchart TD
+    A([Bắt đầu phiên trên Jetson]) --> B[Đọc cấu hình và bản đồ; mở UART, encoder, depth, scan và giám sát]
+    B --> C[Map server active; Nav2 chưa active; AUTO tắt]
+    C --> D{Pose map mới hợp lệ; odom mới; bánh đứng yên ≥ 2 s; base IDLE/MANUAL; AUTO và permit tắt?}
+    D -- Không --> E[Giữ robot dừng; chờ dữ liệu và chọn 2D Pose Estimate]
+    E --> D
+    D -- Có --> F[Chốt anchor theo phiên: T_map_odom = T_map_base × inverse T_odom_base]
+    F --> G[Kích hoạt controller, smoother, collision monitor; sau đó planner và BT]
+    G --> H{Khởi động Nav2 thành công?}
+    H -- Không --> I[Chẩn đoán và mở phiên mới]
+    H -- Có --> J{Người dùng nhấn AUTO; mọi nguồn bắt buộc hợp lệ; bánh dừng; không lỗi chốt?}
+    J -- Không --> K[Giữ vận tốc 0; chờ sẵn sàng và yêu cầu AUTO]
+    K --> J
+    J -- Có --> L[Cấp permit; yêu cầu AUTO với nonce; chờ ESP32 xác nhận]
+    L -- Từ chối hoặc quá 5 s --> SF
+    L -- Đã xác nhận AUTO --> M[Chờ đích mới từ RViz; vận tốc 0]
+    M --> N[BT PipelineSequence: lập đường và bám đường đồng thời]
+    N --> P[SmacPlanner2D trên global costmap; tái lập kế hoạch 1 Hz]
+    P -- Lập đường lỗi --> GF[Action thất bại; không có nhánh recovery Spin/BackUp]
+    P -- Có đường --> Q[RPP bám đường 15 Hz; nhận odom và local costmap]
+    Q -- Lỗi bám đường hoặc không tiến triển --> GF
+    Q -- Lệnh v, ω --> R[Velocity smoother 25 Hz]
+    R --> S{Collision Monitor: vật cản trong vùng FrontStop?}
+    S -- Có --> S0[Đầu ra vận tốc 0; tiếp tục theo dõi; có thể lỗi progress nếu bị chặn lâu]
+    S -- Không --> T[Chuyển vận tốc đã kiểm tra]
+    S0 --> U
+    T --> U[Supervisor 25 Hz: kiểm tra lease, permit và AUTO; giới hạn v ≤ 0,10 m/s, |ω| ≤ 0,25 rad/s]
+    U --> V[/cmd_vel_safe → rn_base → UART → ESP32 → PID bánh xe]
+    V --> W{Nav2 xác nhận đã tới đích?}
+    W -- Chưa --> N
+    W -- Rồi --> X[Action thành công; lệnh dừng; chờ đích mới, AUTO không tự tắt]
+    X --> M
+    GF --> Y[Dừng bám đường; chuỗi lệnh ngừng hoặc về 0; vẫn chịu watchdog supervisor]
+    Y -- Không có lỗi supervisor --> M
+    Y -- Chuỗi lệnh quá hạn hoặc lỗi giám sát --> SF
+
+    ENC[Encoder bánh xe] -. Cập nhật liên tục .-> OD[Odometry encoder-only; odom → base_footprint]
+    OD -.-> P
+    OD -.-> Q
+    DP[Depth và CameraInfo] -.-> SC[/scan: 0,2–6 m]
+    MAP[Bản đồ tĩnh /map] -.-> CM[Global/local costmap: static + obstacle + inflation]
+    SC -.-> CM
+    CM -.-> P
+    CM -.-> Q
+    SC -.-> S
+
+    MON[Giám sát song song: base/UART, encoder/odom, depth/scan, TF/anchor, Nav2, cấu hình/map, tuổi lệnh; DỪNG hoặc giành quyền PS3] -. Mất điều kiện khi AUTO đang được chuẩn bị hoặc hoạt động .-> SF[Thu hồi permit; vận tốc 0; hủy action; chốt lỗi; yêu cầu base IDLE]
+    U -.-> MON
+    SF --> RF{Mất tham chiếu odom, unknown_motion hoặc đổi boot/epoch?}
+    RF -- Có --> I
+    RF -- Không --> RC[Khôi phục dữ liệu; robot đứng yên; xóa lỗi khi đủ điều kiện]
+    RC --> J
+    MCU[Watchdog UART/permit và dừng khẩn tại ESP32: dừng độc lập với laptop] -.-> V
+
+    classDef stop fill:#fff1f2,stroke:#be123c,color:#881337;
+    classDef decision fill:#fff7df,stroke:#b7791f,color:#713f12;
+    classDef source fill:#eef2ff,stroke:#6366f1,color:#312e81;
+    class SF,GF,I,Y stop;
+    class D,H,J,S,W,RF decision;
+    class ENC,OD,DP,SC,MAP,CM,MON,MCU source;

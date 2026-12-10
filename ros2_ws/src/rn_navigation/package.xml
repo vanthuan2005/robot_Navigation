@@ -14,6 +14,8 @@
   <depend>nav2_velocity_smoother</depend>
   <depend>nav2_collision_monitor</depend>
   <depend>nav2_bt_navigator</depend>
+  <exec_depend>nav2_behavior_tree</exec_depend>
+  <test_depend>behaviortree_cpp_v3</test_depend>
   <depend>nav2_lifecycle_manager</depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>

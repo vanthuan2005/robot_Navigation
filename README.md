@@ -55,17 +55,17 @@ Thay IP/interface trong `deployment/dds/*.xml` theo mạng thực tế; địa c
 
 `config/wifi.json` chứa SSID và interface từng máy. Tên SSID phân biệt chữ
 hoa/thường và dấu cách; `Hihi` khác `Hi Hi`. Mật khẩu không nằm trong Git:
-`tools/wifi connect` đọc `runtime/wifi-password.txt` (quyền `600`) hoặc hỏi
+`tools/wifi connect` đọc file `password_file` trong cấu hình (quyền `600`) hoặc hỏi
 mật khẩu trực tiếp nếu file chưa có. Sau khi kết nối thành công, NetworkManager
-lưu profile `rn-hotspot` và bật tự kết nối. Lệnh chỉ chạy khi các container RN
+lưu profile theo `connection_name` và bật tự kết nối. Lệnh chỉ chạy khi các container RN
 trên máy đó đã dừng.
 
-Hotspot `Hi Hi` hiện dùng laptop DHCP (`172.20.10.2`) và Jetson IPv4 cố định
-`172.20.10.3/28`, gateway/DNS `172.20.10.1`, để tránh lỗi DHCP lặp trên Jetson.
-Địa chỉ `.3` phải dành riêng cho robot; nếu thay hotspot hoặc địa chỉ bị thiết
-bị khác sử dụng, sửa phần `ipv4` và cập nhật peers tương ứng. Đổi Jetson về
-DHCP bằng `"method": "auto"` rồi áp dụng lại. Công cụ lưu cấu hình IPv4 trước
-khi sửa ở `runtime/wifi-ipv4-before-repair.json`.
+Mạng hiện tại là `A10-211`, cả hai máy dùng DHCP. Peer DDS và SSH được đặt theo
+địa chỉ laptop `192.168.0.127`, Jetson `192.168.0.121`. Nếu router cấp IP khác,
+cập nhật lại bằng lệnh `peers` bên dưới; không dùng các địa chỉ hotspot cũ.
+Mật khẩu A10-211 có thể dùng profile NetworkManager đã lưu qua lệnh `repair`;
+không đưa mật khẩu vào Git. Công cụ lưu cấu hình IPv4 trước khi sửa ở
+`runtime/wifi-ipv4-before-repair.json`.
 
 Dừng phiên robot và viewer trước khi đổi mạng. Trên từng máy chạy:
 
@@ -87,7 +87,7 @@ Nếu Jetson tự quay về Wi-Fi cũ sau khi rớt hotspot, giữ LAN để qu�
 stack và chạy trên Jetson với tên profile NetworkManager thực tế:
 
 ```bash
-sudo ./tools/wifi repair --role jetson --connection 'Hi Hi 3'
+sudo ./tools/wifi repair --role jetson --connection 'A10-211'
 ```
 
 Lệnh này tắt tiết kiệm điện Wi-Fi, yêu cầu có IPv4, ưu tiên hotspot và tắt tự
@@ -149,6 +149,17 @@ Có mẫu systemd, nhưng chưa được cài hay enable:
 
 ## Vận hành hai bước
 
+Panel RViz có nút **Khởi động lại phiên** để thay hai lệnh `stop`/`start` trên
+Jetson. Mở viewer bằng `./tools/robot view`; bộ điều khiển trên laptop dùng SSH
+không mật khẩu theo `config/deployment.yaml` và vẫn nhận yêu cầu khi trạng thái
+ROS của robot quá hạn. Nếu `jetson_ssh_fallback` trong `config/wifi.json` có cấu hình và dây LAN đang
+thông, nút dùng đường quản trị LAN để tránh Wi-Fi chập chờn; không đổi đường
+truyền DDS. Khi đang thực hiện, nút không nhận yêu cầu lặp; kết quả
+hoặc lỗi SSH hiện ngay trên panel. Sau khi thành công, đặt lại **2D Pose Estimate**
+và bật AUTO bằng tay. Nút không tự gửi đích hoặc bật AUTO. Nếu không SSH được
+vào Jetson, nút báo lỗi và không tự thử lại. Nhật ký lần gần nhất nằm ở
+`runtime/restart-session-last.json`. Không cần nạp ESP32 cho tính năng này.
+
 Firmware mới hỗ trợ AUTO không cần kết nối/mở khóa PS3. Jetson chỉ bỏ điều kiện
 này khi ESP32 quảng bá capability `CAP_PS3_OPTIONAL`; firmware cũ vẫn yêu cầu
 PS3 như trước. Cần nạp firmware mới và cập nhật `rn_base`/`rn_safety` cùng nhau.
@@ -167,6 +178,13 @@ Sau khi dừng stack cũ một cách rõ ràng và xác nhận thiết bị:
 5. Khi các điều kiện bắt buộc sẵn sàng, nhấn AUTO rồi gửi đích gần.
 
 Không có tìm định vị bằng quay, VO, RTAB-Map hoặc tự quay về hướng cuối đích. Vị trí chỉ dựa encoder và gốc đặt tay nên sai số tích lũy; cần hiệu chuẩn và nghiệm thu chạy thật.
+
+Nếu lập/bám đường thất bại, Behavior Tree hủy `FollowPath` để bộ điều khiển
+dừng, chờ 2 giây rồi lập đường lại. Mỗi goal có tối đa 18 lần thử lại (tổng 19
+lượt); hết số lần vẫn thất bại thì hủy goal. Cơ chế áp dụng cho cả một đích và
+chuỗi đích, không tự quay/lùi, không xóa costmap hoặc bật lại AUTO. DỪNG, hủy
+goal và lỗi an toàn vẫn kết thúc quá trình phục hồi. Vật cản trong FrontStop
+vẫn chặn vận tốc; chờ/thử lại không bảo đảm tìm được đường nếu lối bị chặn thật.
 
 Dừng phần mềm mới trên Jetson:
 

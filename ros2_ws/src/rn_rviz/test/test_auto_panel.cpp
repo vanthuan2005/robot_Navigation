@@ -4,11 +4,15 @@
 #include <stdexcept>
 #include <thread>
 #include <QApplication>
+#include <QDir>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QLocalServer>
+#include <QLocalSocket>
+#include <QTemporaryDir>
 #include <pluginlib/class_loader.hpp>
 #include <rviz_common/panel.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -25,6 +29,12 @@ int main(int argc, char ** argv) {
   QApplication app(argc, argv);
   rclcpp::init(argc, argv);
   try {
+    QTemporaryDir folder;
+    require(folder.isValid(), "Temporary restart socket directory unavailable");
+    qputenv("RN_ROOT", folder.path().toUtf8());
+    QDir().mkpath(folder.path() + "/runtime");
+    QLocalServer restart_server;
+    require(restart_server.listen(folder.path() + "/runtime/restart-session.sock"), "Restart listener failed");
     pluginlib::ClassLoader<rviz_common::Panel> loader("rviz_common", "rviz_common::Panel");
     auto panel = loader.createSharedInstance("rn_rviz/AutoPanel");
     auto node = std::make_shared<rclcpp::Node>("auto_panel_test_server");
@@ -45,12 +55,14 @@ int main(int argc, char ** argv) {
     QPushButton * auto_button = nullptr;
     QPushButton * stop_button = nullptr;
     QPushButton * reset_button = nullptr;
+    QPushButton * restart_button = nullptr;
     for (auto * button : panel->findChildren<QPushButton *>()) {
       if (button->text() == "AUTO") {auto_button = button;}
       if (button->text() == QString::fromUtf8("DỪNG")) {stop_button = button;}
       if (button->text() == QString::fromUtf8("Xóa lỗi")) {reset_button = button;}
+      if (button->text() == QString::fromUtf8("Khởi động lại phiên")) {restart_button = button;}
     }
-    require(auto_button && stop_button && reset_button, "Missing panel buttons");
+    require(auto_button && stop_button && reset_button && restart_button, "Missing panel buttons");
     require(!auto_button->isEnabled(), "AUTO enabled before robot status");
     auto spin = [&](const std::string & status, std::chrono::milliseconds duration = 650ms) {
         const auto until = std::chrono::steady_clock::now() + duration;
@@ -109,6 +121,24 @@ int main(int argc, char ** argv) {
     require(!auto_button->isEnabled(), "AUTO enabled after status expired");
     spin(ready);
     require(auto_button->isEnabled() && arms == 2, "Reconnect automatically rearmed AUTO");
+    spin("");
+    require(restart_button->isEnabled(), "Restart must work without fresh ROS status");
+    restart_button->click();
+    spin("", 150ms);
+    require(!restart_button->isEnabled() && !auto_button->isEnabled(), "Restart did not inhibit duplicate/AUTO clicks");
+    require(restart_server.hasPendingConnections(), "Restart button did not reach host bridge");
+    auto * restart_socket = restart_server.nextPendingConnection();
+    require(restart_socket->readAll() == "{\"action\":\"restart\"}\n", "Unexpected restart command");
+    restart_button->click();
+    require(!restart_server.hasPendingConnections(), "Duplicate restart was sent");
+    restart_socket->write("{\"state\":\"done\",\"message\":\"Set a new pose; AUTO off\"}\n");
+    restart_socket->flush();
+    spin("", 150ms);
+    require(restart_button->isEnabled() && !auto_button->isEnabled(), "Restart completion restored stale AUTO readiness");
+    require(arms == 2, "Restart sent an AUTO request");
+    restart_server.close();
+    spin("", 100ms);
+    require(!restart_button->isEnabled(), "Restart enabled without a host bridge");
     std::cout << "PASS: RViz plugin, one-click AUTO, moving/stale/fault gates, STOP, reset, no retry\n";
   } catch (const std::exception & error) {
     std::cerr << error.what() << '\n';

@@ -2,6 +2,8 @@
 
 #include <atomic>
 #include <QJsonDocument>
+#include <QFileInfo>
+#include <QLocalSocket>
 #include <QLabel>
 #include <QPushButton>
 #include <QTimer>
@@ -16,8 +18,11 @@ AutoPanel::AutoPanel(QWidget * parent) : rviz_common::Panel(parent) {
   auto_button_ = new QPushButton(tr("AUTO"), this);
   stop_button_ = new QPushButton(tr("DỪNG"), this);
   reset_button_ = new QPushButton(tr("Xóa lỗi"), this);
+  restart_button_ = new QPushButton(tr("Khởi động lại phiên"), this);
+  restart_button_->setToolTip(tr("Dừng và mở lại camera/điều hướng trên Jetson. Cần đặt lại pose; AUTO tắt."));
+  restart_socket_ = new QLocalSocket(this);
   state_label_ = new QLabel(tr("Đang chờ trạng thái robot…"), this);
-  result_label_ = new QLabel(tr("Dừng robot, thả cần PS3 rồi nhấn AUTO. Không cần START."), this);
+  result_label_ = new QLabel(tr("Giữ robot đứng yên, đặt pose rồi nhấn AUTO. PS3 không bắt buộc với firmware mới."), this);
   blocked_label_ = new QLabel(this);
   blocked_label_->setWordWrap(true);
   blocked_label_->setTextFormat(Qt::PlainText);
@@ -40,11 +45,13 @@ AutoPanel::AutoPanel(QWidget * parent) : rviz_common::Panel(parent) {
   layout->addWidget(auto_button_);
   layout->addWidget(stop_button_);
   layout->addWidget(reset_button_);
+  layout->addWidget(restart_button_);
   layout->addWidget(result_label_);
   layout->addStretch();
   auto_button_->setEnabled(false);
   stop_button_->setEnabled(false);
   reset_button_->setEnabled(false);
+  restart_button_->setEnabled(false);
   static std::atomic<unsigned> instance{0};
   node_ = std::make_shared<rclcpp::Node>("rviz_auto_panel_" + std::to_string(++instance),
     rclcpp::NodeOptions().use_global_arguments(false));
@@ -63,6 +70,29 @@ AutoPanel::AutoPanel(QWidget * parent) : rviz_common::Panel(parent) {
   connect(auto_button_, &QPushButton::clicked, this, [this]() {request(arm_);});
   connect(stop_button_, &QPushButton::clicked, this, [this]() {request(stop_);});
   connect(reset_button_, &QPushButton::clicked, this, [this]() {request(reset_);});
+  connect(restart_button_, &QPushButton::clicked, this, [this]() {restartSession();});
+  connect(restart_socket_, &QLocalSocket::connected, this, [this]() {
+    restart_socket_->write("{\"action\":\"restart\"}\n");
+  });
+  connect(restart_socket_, &QLocalSocket::readyRead, this, [this]() {
+    restart_buffer_ += restart_socket_->readAll();
+    int newline;
+    while ((newline = restart_buffer_.indexOf('\n')) >= 0) {
+      const auto document = QJsonDocument::fromJson(restart_buffer_.left(newline));
+      restart_buffer_.remove(0, newline + 1);
+      const auto reply = document.object();
+      const auto state = reply["state"].toString();
+      const auto message = reply["message"].toString();
+      if (state == "running") {result_label_->setText(message);}
+      else if (state == "done" || state == "error") {finishRestart(message);}
+    }
+  });
+  connect(restart_socket_, &QLocalSocket::errorOccurred,
+    this, [this](QLocalSocket::LocalSocketError error) {
+      // A final response can arrive with EOF; drain it before reporting a disconnect.
+      if (error == QLocalSocket::PeerClosedError && restart_socket_->bytesAvailable()) {return;}
+      if (restarting_) {finishRestart(tr("Mất kết nối bộ khởi động lại. Kiểm tra Jetson; không tự gửi lại yêu cầu."));}
+    });
   timer_ = new QTimer(this);
   connect(timer_, &QTimer::timeout, this, [this]() {tick();});
   timer_->start(40);
@@ -70,10 +100,12 @@ AutoPanel::AutoPanel(QWidget * parent) : rviz_common::Panel(parent) {
 
 AutoPanel::~AutoPanel() {
   timer_->stop();
+  restart_socket_->abort();
   executor_.remove_node(node_);
 }
 
 void AutoPanel::request(const Client::SharedPtr & client) {
+  if (restarting_ && client != stop_) {return;}
   if (!client->service_is_ready()) {
     result_label_->setText(tr("Chưa kết nối dịch vụ điều hướng."));
     return;
@@ -99,9 +131,39 @@ void AutoPanel::request(const Client::SharedPtr & client) {
   request_id_ = sent.request_id;
 }
 
+void AutoPanel::restartSession() {
+  if (restarting_) {return;}
+  if (pending_) {pending_->remove_pending_request(request_id_); pending_.reset();}
+  restart_socket_->abort();
+  restarting_ = true;
+  restart_at_ = Clock::now();
+  restart_buffer_.clear();
+  status_ = QJsonObject();
+  status_at_ = Clock::time_point{};
+  auto_button_->setEnabled(false);
+  reset_button_->setEnabled(false);
+  restart_button_->setEnabled(false);
+  result_label_->setText(tr("Đang yêu cầu mở phiên mới trên Jetson…"));
+  const auto root = qEnvironmentVariable("RN_ROOT", "/workspace");
+  restart_socket_->connectToServer(root + "/runtime/restart-session.sock");
+}
+
+void AutoPanel::finishRestart(const QString & message) {
+  restarting_ = false;
+  status_ = QJsonObject();
+  status_at_ = Clock::time_point{};
+  result_label_->setText(message);
+  restart_socket_->abort();
+}
+
 void AutoPanel::tick() {
   executor_.spin_some();
   const auto now = Clock::now();
+  if (restarting_ && now - restart_at_ > std::chrono::seconds(80)) {
+    finishRestart(tr("Chưa xác nhận mở phiên mới. Kiểm tra Jetson trước khi thử lại."));
+  }
+  const auto root = qEnvironmentVariable("RN_ROOT", "/workspace");
+  restart_button_->setEnabled(!restarting_ && QFileInfo::exists(root + "/runtime/restart-session.sock"));
   if (pending_ && now - requested_at_ > std::chrono::seconds(2)) {
     pending_->remove_pending_request(request_id_);
     pending_.reset();
@@ -137,7 +199,9 @@ void AutoPanel::tick() {
   const auto rejection = status_["rejection"].toString();
   blocked_label_->setText(!blockers.isEmpty() ? tr("AUTO bị chặn:\n") + blockers.join("\n") :
     (!rejection.isEmpty() ? tr("Yêu cầu gần nhất: ") + rejection : QString()));
-  if (!fresh) {
+  if (restarting_) {
+    state_label_->setText(tr("Đang khởi động lại phiên Jetson…"));
+  } else if (!fresh) {
     state_label_->setText(tr("Mất trạng thái robot"));
   } else if (armed) {
     state_label_->setText(tr("AUTO đang bật"));
@@ -150,10 +214,10 @@ void AutoPanel::tick() {
   } else {
     state_label_->setText(reason == "READY" ? tr("Sẵn sàng mở AUTO") : reason);
   }
-  auto_button_->setEnabled(fresh && !pending_ && !armed && !prepared && fault.isEmpty() &&
+  auto_button_->setEnabled(!restarting_ && fresh && !pending_ && !armed && !prepared && fault.isEmpty() &&
     checks_ready && reason == "READY" && status_["still"].toBool() && arm_->service_is_ready());
   stop_button_->setEnabled(stop_->service_is_ready());
-  reset_button_->setEnabled(fresh && !pending_ && !armed && !prepared &&
+  reset_button_->setEnabled(!restarting_ && fresh && !pending_ && !armed && !prepared &&
     !fault.isEmpty() && status_["still"].toBool() && reset_->service_is_ready());
 }
 }  // namespace rn_rviz

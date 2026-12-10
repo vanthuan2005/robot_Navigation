@@ -10,5 +10,6 @@ XML
 export CYCLONEDDS_URI=file:///tmp/rn-test-dds.xml
 python3 -m unittest discover -s tests -p 'test_*.py'
 ctest --test-dir ros2_ws/build/rn_odometry --output-on-failure
+if [[ -d ros2_ws/build/rn_navigation ]]; then ctest --test-dir ros2_ws/build/rn_navigation --output-on-failure; fi
 if [[ -d ros2_ws/build/rn_rviz ]]; then ctest --test-dir ros2_ws/build/rn_rviz --output-on-failure; fi
 python3 tests/integration.py

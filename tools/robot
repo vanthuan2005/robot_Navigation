@@ -84,7 +84,12 @@ def main():
         if Path('/dev/dri').is_dir():
             graphics+=['--device','/dev/dri']
             for gid in sorted({p.stat().st_gid for p in Path('/dev/dri').iterdir() if p.is_char_device()}):graphics+=['--group-add',str(gid)]
-        cmd=common(c,'laptop','rn-rviz')+graphics+['-e','LIBGL_ALWAYS_SOFTWARE='+os.environ.get('LIBGL_ALWAYS_SOFTWARE','1'),'-e','DISPLAY='+display,'-e','XAUTHORITY=/tmp/rn-xauth','-v',auth+':/tmp/rn-xauth:ro','-v','/tmp/.X11-unix:/tmp/.X11-unix:rw',c.deployment['images']['laptop'],*ros_command('viewer.launch.py')];run(cmd);return
+        cmd=common(c,'laptop','rn-rviz')+graphics+['-e','LIBGL_ALWAYS_SOFTWARE='+os.environ.get('LIBGL_ALWAYS_SOFTWARE','1'),'-e','DISPLAY='+display,'-e','XAUTHORITY=/tmp/rn-xauth','-v',auth+':/tmp/rn-xauth:ro','-v','/tmp/.X11-unix:/tmp/.X11-unix:rw',c.deployment['images']['laptop'],*ros_command('viewer.launch.py')]
+        from restart_session_bridge import RestartBridge
+        wifi_config=ROOT/'config/wifi.json'
+        fallback=json.loads(wifi_config.read_text()).get('jetson_ssh_fallback') if wifi_config.exists() else None
+        with RestartBridge(ROOT,c.deployment['jetson']['ssh'],c.deployment['jetson']['root'],fallback_host=fallback):run(cmd)
+        return
     if a.role!='jetson':raise ValueError('Run start/run on the Jetson; use view on the laptop')
     (ROOT/'runtime').mkdir(exist_ok=True)
     with (ROOT/'runtime/start.lock').open('w') as lock:

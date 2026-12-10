@@ -1,11 +1,17 @@
-<!-- Replan at 1 Hz; failure terminates the goal. No blind spin or BackUp. -->
+<!-- On failure, halt FollowPath before waiting 2 s; at most eighteen retries.
+     No spin, reverse, costmap clearing or automatic safety rearming. -->
 <root main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
-    <PipelineSequence name="NavigateWithReplanning">
-      <RateController hz="1.0">
-        <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
-      </RateController>
-      <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="goal_checker"/>
-    </PipelineSequence>
+    <RecoveryNode name="StopWaitAndRetry" number_of_retries="18">
+      <PipelineSequence name="NavigateWithReplanning">
+        <RateController hz="1.0">
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="goal_checker"/>
+      </PipelineSequence>
+      <Delay delay_msec="2000">
+        <AlwaysSuccess/>
+      </Delay>
+    </RecoveryNode>
   </BehaviorTree>
 </root>

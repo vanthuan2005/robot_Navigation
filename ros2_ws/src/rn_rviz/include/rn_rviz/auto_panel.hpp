@@ -1,6 +1,7 @@
 #pragma once
 
 #include <chrono>
+#include <QByteArray>
 #include <QJsonObject>
 #include <rviz_common/panel.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -11,6 +12,7 @@ class QLabel;
 class QPushButton;
 class QTimer;
 class QTableWidget;
+class QLocalSocket;
 
 namespace rn_rviz {
 class AutoPanel : public rviz_common::Panel {
@@ -24,6 +26,8 @@ private:
   using Clock = std::chrono::steady_clock;
   void tick();
   void request(const Client::SharedPtr & client);
+  void restartSession();
+  void finishRestart(const QString & message);
   rclcpp::Node::SharedPtr node_;
   rclcpp::executors::SingleThreadedExecutor executor_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr status_subscription_;
@@ -34,6 +38,11 @@ private:
   QPushButton * auto_button_;
   QPushButton * stop_button_;
   QPushButton * reset_button_;
+  QPushButton * restart_button_;
+  QLocalSocket * restart_socket_;
+  QByteArray restart_buffer_;
+  bool restarting_ = false;
+  Clock::time_point restart_at_{};
   QLabel * state_label_;
   QLabel * result_label_;
   QLabel * blocked_label_;
