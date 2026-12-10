@@ -1,0 +1,434 @@
+{
+  "hardware_accessed": false,
+  "network": "none",
+  "real_uart": false,
+  "tests": [
+    "No remembered pose; AUTO refused before manual anchor",
+    "Actual binary UART, native encoder, depth scan, static anchor and Nav2 become ready",
+    "Explicit AUTO request completes fresh permit/nonce/MCU handshake in simulation",
+    "Depth/scan loss stops AUTO; recovery and reset never silently rearm",
+    "Fresh all-NaN scan is rejected as low coverage, not timestamp loss",
+    "A second map->odom publisher inhibits AUTO",
+    "Encoder gap invalidates manual anchor; restoring samples cannot clear unknown motion"
+  ],
+  "status": "PASS",
+  "latest": {
+    "/base/odometry/status": {
+      "accepted": {
+        "wheel": 756
+      },
+      "epoch": 0,
+      "executor_model": "dedicated_input_publication",
+      "fault": "wheel_stale",
+      "first_fault": {
+        "accepted_wheel": 600,
+        "pipeline": {
+          "clock_delta_skew_s": 1.64e-07,
+          "clock_ros_interval_s": 0.020009276000000003,
+          "clock_steady_interval_s": 0.020009112000000003,
+          "fusion_tick_age_s": -1.3580001905211248e-06,
+          "fusion_tick_interval_s": 0.020008742999834794,
+          "pending_oldest_stamp_age_s": null,
+          "pending_wheels": 0,
+          "pose_stamp_age_s": 0.1572277545928955,
+          "pose_updated_age_s": 0.14000569499967241,
+          "publish_finished_age_s": 0.01974602699965544,
+          "publish_stage": 1,
+          "publish_stage_age_s": -2.1200003175181337e-07,
+          "publish_stage_names": [
+            "idle",
+            "snapshot",
+            "odom_dds",
+            "tf_dds",
+            "valid_dds",
+            "status_dds"
+          ],
+          "publish_started_age_s": 4.3000000005122274e-08,
+          "publish_success_age_s": 0.019792914999925415,
+          "wheel_callback_age_s": 0.15278435399977752,
+          "wheel_callback_lock_wait_s": 2.0500010577961802e-07,
+          "wheel_path": {
+            "boot_id": 7,
+            "callback_age_from_receipt_monotonic_ns_s": 0.0003192289996150066,
+            "callback_age_from_sample_monotonic_ns_s": 0.004410946999996668,
+            "callback_age_from_uart_read_monotonic_ns_s": 0.00039589399966644123,
+            "callback_age_from_wheel_ipc_enqueue_monotonic_ns_s": 0.0002702709998629871,
+            "callback_age_from_wheel_worker_receive_monotonic_ns_s": 0.00016721199972380418,
+            "callback_monotonic_s": 3044.40190179,
+            "receipt_monotonic_ns": 3044401582561,
+            "sample_monotonic_ns": 3044397490843,
+            "sequence": 832,
+            "source_stamp_age_at_callback_s": 0.00446629524230957,
+            "uart_poll_trace": {
+              "io_lock_wait_ns": 1040,
+              "poll_period_ns": 10455739,
+              "poll_started_monotonic_ns": 3044401494469,
+              "reader_wakeup_lag_ns": 196218,
+              "ros_wheel_worker": {
+                "publish_cpu_ns": 228795,
+                "publish_runqueue_ns": 0,
+                "publish_wall_ns": 229372,
+                "receive_period_ns": 20043031
+              },
+              "scheduler": {
+                "runqueue_wait_ns": 0,
+                "runtime_ns": 156491,
+                "switches": 2
+              }
+            },
+            "uart_read_monotonic_ns": 3044401505896,
+            "wheel_ipc_enqueue_monotonic_ns": 3044401631519,
+            "wheel_worker_receive_monotonic_ns": 3044401734578
+          },
+          "wheel_stamp_age_s": 0.1572277545928955
+        },
+        "reason": "odometry_publish_stale",
+        "ros_time_s": 1796863046.2588806,
+        "wheel_receipt_age_s": 0.15274461999979394,
+        "wheel_stamp_age_s": 0.1572265625
+      },
+      "geometry_id": 3136922388,
+      "implementation": "native_cpp",
+      "last_wheel_rejection": "",
+      "odometry_session": "3030131991658",
+      "output_error": "",
+      "pipeline": {
+        "clock_delta_skew_s": -2.1800000000000002e-07,
+        "clock_ros_interval_s": 0.020123244000000002,
+        "clock_steady_interval_s": 0.020123462,
+        "fusion_tick_age_s": 0.020278059000247595,
+        "fusion_tick_interval_s": 0.02012366300004942,
+        "pending_oldest_stamp_age_s": null,
+        "pending_wheels": 0,
+        "pose_stamp_age_s": 3.8776516914367676,
+        "pose_updated_age_s": 3.8604330329999357,
+        "publish_finished_age_s": 0.02031333500008259,
+        "publish_stage": 1,
+        "publish_stage_age_s": 0.0003824489999715297,
+        "publish_stage_names": [
+          "idle",
+          "snapshot",
+          "odom_dds",
+          "tf_dds",
+          "valid_dds",
+          "status_dds"
+        ],
+        "publish_started_age_s": 0.000382837999950425,
+        "publish_success_age_s": 3.7402202530001887,
+        "wheel_callback_age_s": 0.013055924000127561,
+        "wheel_callback_lock_wait_s": 1.2999998943996616e-07,
+        "wheel_path": {
+          "boot_id": 7,
+          "callback_age_from_receipt_monotonic_ns_s": 0.0007676739996895776,
+          "callback_age_from_sample_monotonic_ns_s": 0.0017130339997493138,
+          "callback_age_from_uart_read_monotonic_ns_s": 0.0009029509997162677,
+          "callback_age_from_wheel_ipc_enqueue_monotonic_ns_s": 0.0006814709995524026,
+          "callback_age_from_wheel_worker_receive_monotonic_ns_s": 0.0004705879996436124,
+          "callback_monotonic_s": 3048.262057558,
+          "receipt_monotonic_ns": 3048261289884,
+          "sample_monotonic_ns": 3048260344524,
+          "sequence": 1034,
+          "source_stamp_age_at_callback_s": 0.0018014907836914062,
+          "uart_poll_trace": {
+            "io_lock_wait_ns": 1785,
+            "poll_period_ns": 10115799,
+            "poll_started_monotonic_ns": 3048261140589,
+            "reader_wakeup_lag_ns": 200564,
+            "ros_wheel_worker": {
+              "publish_cpu_ns": 137382,
+              "publish_runqueue_ns": 59658,
+              "publish_wall_ns": 196837,
+              "receive_period_ns": 20271990
+            },
+            "scheduler": {
+              "runqueue_wait_ns": 0,
+              "runtime_ns": 123182,
+              "switches": 1
+            }
+          },
+          "uart_read_monotonic_ns": 3048261154607,
+          "wheel_ipc_enqueue_monotonic_ns": 3048261376087,
+          "wheel_worker_receive_monotonic_ns": 3048261586970
+        },
+        "wheel_stamp_age_s": 0.014798164367675781
+      },
+      "pose": {
+        "x": 0.02784593488409136,
+        "y": 0.0,
+        "yaw": 0.0
+      },
+      "publication_ready": true,
+      "reason": "wheel_stale",
+      "rejected": {
+        "wheel": 0
+      },
+      "source": "wheel_only",
+      "stamp_ns": 1796863049978931330,
+      "stationary_seconds": 3.382871627807617,
+      "timing": {
+        "max_wheel_receipt_gap_s": 0.46102114999985133,
+        "max_wheel_transport_age_s": 0.003037517999928241
+      },
+      "tracking": false,
+      "unknown_motion": true,
+      "valid": false,
+      "wheel_clock_model_version": 2,
+      "wheel_input": "ros_topic_native",
+      "wheel_rejection_codes": {},
+      "wheel_stamp_age_s": 0.01441645622253418,
+      "wheel_yaw_rate": 0.0
+    },
+    "/navigation/status": {
+      "armed": false,
+      "permit": false,
+      "still": true,
+      "reason": "tf_invalid",
+      "fault": "tf_invalid",
+      "readiness": {
+        "camera": {
+          "ready": true,
+          "blocking": true,
+          "reason": "Sẵn sàng"
+        },
+        "base": {
+          "ready": true,
+          "blocking": true,
+          "reason": "Sẵn sàng"
+        },
+        "odom": {
+          "ready": false,
+          "blocking": true,
+          "reason": "wheel_stale"
+        },
+        "scan": {
+          "ready": true,
+          "blocking": true,
+          "reason": "Sẵn sàng"
+        },
+        "localization": {
+          "ready": false,
+          "blocking": true,
+          "reason": "odometry_reference_lost_start_new_session"
+        },
+        "navigation": {
+          "ready": true,
+          "blocking": true,
+          "reason": "Sẵn sàng"
+        },
+        "runtime": {
+          "ready": false,
+          "blocking": true,
+          "reason": "TF chưa đủ hoặc trùng nguồn"
+        },
+        "laptop": {
+          "ready": false,
+          "blocking": false,
+          "reason": "Laptop chỉ hiển thị; mất kết nối không hủy đích đã nhận"
+        },
+        "calibration": {
+          "ready": false,
+          "blocking": false,
+          "reason": "Geometry danh định; cần hiệu chuẩn bánh"
+        }
+      },
+      "blocked_reasons": [
+        "wheel_stale",
+        "odometry_reference_lost_start_new_session",
+        "TF chưa đủ hoặc trùng nguồn"
+      ],
+      "scan_diagnostic": {
+        "valid": true,
+        "reason": "",
+        "age_s": 0.024541616439819336,
+        "valid_fraction": 0.9268867924528302,
+        "samples": 424,
+        "stamp": 1796863049.9874673
+      },
+      "first_fault": {
+        "reason": "tf_invalid",
+        "stamp": 1796863045.9452953,
+        "scan": {
+          "valid": true,
+          "reason": "",
+          "age_s": 0.026104211807250977,
+          "valid_fraction": 0.9268867924528302,
+          "samples": 424,
+          "stamp": 1796863045.87207
+        },
+        "odometry": {
+          "accepted": {
+            "wheel": 587
+          },
+          "epoch": 0,
+          "executor_model": "dedicated_input_publication",
+          "fault": "",
+          "first_fault": null,
+          "geometry_id": 3136922388,
+          "implementation": "native_cpp",
+          "last_wheel_rejection": "",
+          "odometry_session": "3030131991658",
+          "output_error": "",
+          "pipeline": {
+            "clock_delta_skew_s": 1.8100000000000002e-07,
+            "clock_ros_interval_s": 0.020222876,
+            "clock_steady_interval_s": 0.020222695000000002,
+            "fusion_tick_age_s": 0.019779373000346823,
+            "fusion_tick_interval_s": 0.020223999000336335,
+            "pending_oldest_stamp_age_s": 0.010170459747314453,
+            "pending_wheels": 1,
+            "pose_stamp_age_s": 0.036170244216918945,
+            "pose_updated_age_s": 0.019779373000346823,
+            "publish_finished_age_s": 0.0195243810003376,
+            "publish_stage": 1,
+            "publish_stage_age_s": 1.0285000371368369e-05,
+            "publish_stage_names": [
+              "idle",
+              "snapshot",
+              "odom_dds",
+              "tf_dds",
+              "valid_dds",
+              "status_dds"
+            ],
+            "publish_started_age_s": 1.0663000011845725e-05,
+            "publish_success_age_s": 0.01952467199998864,
+            "wheel_callback_age_s": 0.0029713120002270443,
+            "wheel_callback_lock_wait_s": 1.3199996828916483e-07,
+            "wheel_path": {
+              "boot_id": 7,
+              "callback_age_from_receipt_monotonic_ns_s": 0.0004932519996145857,
+              "callback_age_from_sample_monotonic_ns_s": 0.00717355899996619,
+              "callback_age_from_uart_read_monotonic_ns_s": 0.0006186699997670075,
+              "callback_age_from_wheel_ipc_enqueue_monotonic_ns_s": 0.00042308399997637025,
+              "callback_age_from_wheel_worker_receive_monotonic_ns_s": 0.00029379599982348736,
+              "callback_monotonic_s": 3044.111674066,
+              "receipt_monotonic_ns": 3044111180814,
+              "sample_monotonic_ns": 3044104500507,
+              "sequence": 816,
+              "source_stamp_age_at_callback_s": 0.0072438716888427734,
+              "uart_poll_trace": {
+                "io_lock_wait_ns": 2301,
+                "poll_period_ns": 9201479,
+                "poll_started_monotonic_ns": 3044111042698,
+                "reader_wakeup_lag_ns": 97707,
+                "ros_wheel_worker": {
+                  "publish_cpu_ns": 207906,
+                  "publish_runqueue_ns": 0,
+                  "publish_wall_ns": 208954,
+                  "receive_period_ns": 29877443
+                },
+                "scheduler": {
+                  "runqueue_wait_ns": 8589,
+                  "runtime_ns": 300205,
+                  "switches": 3
+                }
+              },
+              "uart_read_monotonic_ns": 3044111055396,
+              "wheel_ipc_enqueue_monotonic_ns": 3044111250982,
+              "wheel_worker_receive_monotonic_ns": 3044111380270
+            },
+            "wheel_stamp_age_s": 0.010170459747314453
+          },
+          "pose": {
+            "x": 0.02784593488409136,
+            "y": 0.0,
+            "yaw": 0.0
+          },
+          "publication_ready": true,
+          "reason": "tracking",
+          "rejected": {
+            "wheel": 0
+          },
+          "source": "wheel_only",
+          "stamp_ns": 1796863045818827781,
+          "stationary_seconds": 7.480599880218506,
+          "timing": {
+            "max_wheel_receipt_gap_s": 0.03950303500005248,
+            "max_wheel_transport_age_s": 0.003037517999928241
+          },
+          "tracking": true,
+          "unknown_motion": false,
+          "valid": true,
+          "wheel_clock_model_version": 2,
+          "wheel_input": "ros_topic_native",
+          "wheel_rejection_codes": {},
+          "wheel_stamp_age_s": 0.010161161422729492,
+          "wheel_yaw_rate": 0.0
+        },
+        "authorities": {
+          "odom_to_base_sources": [
+            "e71e217334db247f00000000000000000000000000000000"
+          ],
+          "static_odom_sources": [],
+          "map_to_odom_sources": [
+            "3e29b3ec390b21d000000000000000000000000000000000",
+            "fe74c38c837e2e5900000000000000000000000000000000"
+          ],
+          "static_sources": [
+            "3e29b3ec390b21d000000000000000000000000000000000",
+            "fe74c38c837e2e5900000000000000000000000000000000"
+          ],
+          "dynamic_sources": []
+        },
+        "camera": {
+          "stamp_ns": 1796863045901249708,
+          "oldest_age_ns": 29179733,
+          "ready": true
+        }
+      },
+      "config_fingerprint": "aef0d5c164cc3d528e87159863e64894459b3a9ec2a71dba7b6deb8c4c2b2867",
+      "session": "integration"
+    },
+    "/navigation/session_status": {
+      "session": "integration",
+      "stamp": 1796863050.1059155,
+      "ready": false,
+      "transform": [
+        0.7195501169996061,
+        -0.1743919849395752,
+        0.0
+      ],
+      "reason": "odometry_reference_lost_start_new_session",
+      "config_fingerprint": "aef0d5c164cc3d528e87159863e64894459b3a9ec2a71dba7b6deb8c4c2b2867",
+      "map_pair_id": "9909610ecf0ae966467336554d4d86acd3dd856e00cf181b5a2f4a285d7667ab",
+      "odometry_identity": [
+        "3030131991658",
+        0,
+        7
+      ]
+    },
+    "/base/status": {
+      "link": true,
+      "transport": "binary",
+      "boot_id": 7,
+      "host_session": 595381165,
+      "geometry_id": 3136922388,
+      "geometry_matches": true,
+      "mode": "IDLE",
+      "flags": 65,
+      "reason": 0,
+      "pending_nonce": 0,
+      "auto_enabled": true,
+      "firmware_uptime_ms": 18563,
+      "auto_ready": false,
+      "sample_ros_ns": 1796863050116502170,
+      "uart_age_ms": 9.134589,
+      "clock_frozen": true,
+      "clock": {
+        "model_version": 2,
+        "rate_ppm": -43.21908620535396,
+        "base_rate_ppm": -1.1930195386521518,
+        "fit_count": 6,
+        "sync_rejected": 0
+      },
+      "protocol_compatible": true,
+      "telemetry_dropped": 0,
+      "telemetry_process_pid": 369,
+      "wheel_process_pid": 401,
+      "uart_diagnostics": null,
+      "uart_diagnostics_age_s": null,
+      "crc_errors": 0,
+      "uart_frame_errors": {},
+      "uart_last_frame_error": null
+    }
+  }
+}

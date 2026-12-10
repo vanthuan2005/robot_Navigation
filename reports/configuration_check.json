@@ -1,0 +1,10 @@
+{
+  "ready": true,
+  "root": "/home/user/Downloads/robot_Navigation",
+  "config_fingerprint": "5130c12245debae3625d6ae7857fe6efecf777eaaf6d0a9170c97d8135ffa99f",
+  "map_id": "9909610ecf0ae966467336554d4d86acd3dd856e00cf181b5a2f4a285d7667ab",
+  "geometry_id": 3136922388,
+  "odometry": "encoder_only",
+  "start_pose": "required_each_session",
+  "scan_range_m": 6.0
+}

@@ -1,0 +1,17 @@
+#!/usr/bin/python3
+"""Render a self-contained offline HTML plot from a diagnostic CSV."""
+import argparse,csv,json
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('csv',type=Path);p.add_argument('--output',type=Path);a=p.parse_args();rows=[]
+with a.csv.open() as f:
+ for row in csv.DictReader(f):
+  for k in ['seconds','encoder_age_ms','odom_age_ms','camera_age_ms','scan_age_ms','scan_coverage']:
+   try:row[k]=float(row[k])
+   except (TypeError,ValueError):row[k]=None
+  rows.append(row)
+page='''<!doctype html><html lang="vi"><meta charset="utf-8"><title>Độ liên tục dữ liệu robot</title><style>body{font:16px system-ui;margin:24px;background:#f5f7fa;color:#172432}canvas{width:100%;height:280px;background:white;border:1px solid #ccd5df}label{margin-right:20px}#tip{min-height:24px}</style><h1>Độ liên tục encoder, odometry, depth và scan</h1><p>Rê chuột trên biểu đồ để xem thời điểm và trạng thái. Các điểm thiếu dữ liệu được để trống.</p><div id="keys"></div><canvas id="chart"></canvas><p id="tip"></p><script>
+const rows=DATA, colors=['#1655bb','#9a3c99','#d15a17','#16834a'], keys=['encoder_age_ms','odom_age_ms','camera_age_ms','scan_age_ms'], selected=new Set(keys), labels=['Encoder','Odometry','Depth','Scan'];const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+keys.forEach((k,i)=>{let l=document.createElement('label'),b=document.createElement('input');b.type='checkbox';b.checked=true;b.onchange=()=>{b.checked?selected.add(k):selected.delete(k);draw()};l.style.color=colors[i];l.append(b,document.createTextNode(labels[i]));document.querySelector('#keys').append(l)});
+function draw(){canvas.width=canvas.clientWidth*devicePixelRatio;canvas.height=280*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);let w=canvas.clientWidth,h=280,maxT=Math.max(...rows.map(r=>r.seconds||0),1),vals=rows.flatMap(r=>keys.filter(k=>selected.has(k)).map(k=>r[k])).filter(v=>Number.isFinite(v)),maxY=vals.reduce((a,v)=>Math.max(a,v),300);ctx.clearRect(0,0,w,h);ctx.fillStyle='#333';ctx.fillText('Tuổi dữ liệu (ms)',8,16);for(let j=0;j<=4;j++){let y=30+j*55;ctx.strokeStyle='#e2e6eb';ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(w-15,y);ctx.stroke();ctx.fillText(Math.round(maxY*(1-j/4)),5,y+4)}keys.forEach((k,i)=>{if(!selected.has(k))return;ctx.strokeStyle=colors[i];ctx.beginPath();let open=false;rows.forEach(r=>{if(!Number.isFinite(r[k])){open=false;return}let x=55+(w-70)*r.seconds/maxT,y=250-220*r[k]/maxY;open?ctx.lineTo(x,y):ctx.moveTo(x,y);open=true});ctx.stroke()});ctx.fillText('Thời gian (s): 0 → '+maxT.toFixed(1),55,273)}
+canvas.onmousemove=e=>{if(!rows.length)return;let f=Math.max(0,Math.min(1,(e.offsetX-55)/(canvas.clientWidth-70))),t=f*rows[rows.length-1].seconds,r=rows.reduce((a,b)=>Math.abs(b.seconds-t)<Math.abs(a.seconds-t)?b:a);document.querySelector('#tip').textContent='t='+r.seconds.toFixed(2)+' s | odom='+r.odom_valid+' | camera='+r.camera_ready+' | scan hợp lệ='+((r.scan_coverage||0)*100).toFixed(1)+'% | lỗi='+(r.fault||'không')};window.onresize=draw;draw();</script></html>'''
+page=page.replace('DATA',json.dumps(rows,ensure_ascii=False,allow_nan=False).replace('<','\\u003c'));target=a.output or a.csv.with_suffix('.html');target.write_text(page);print(target)

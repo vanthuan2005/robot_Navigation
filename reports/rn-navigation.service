@@ -1,0 +1,18 @@
+[Unit]
+Description=Standalone encoder navigation (new project)
+Requires=docker.service
+After=docker.service network-online.target
+RequiresMountsFor=/mnt/data/robot_Navigation
+
+[Service]
+Type=simple
+User=rbslam
+SupplementaryGroups=docker dialout
+Environment=RN_ENCODER_CPUSET=3
+ExecStart=/mnt/data/robot_Navigation/tools/robot run --role jetson
+ExecStop=/mnt/data/robot_Navigation/tools/robot stop --role jetson
+Restart=no
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

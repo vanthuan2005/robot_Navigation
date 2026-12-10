@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+"""Render only. Installing/enabling the service is an explicit deployment step."""
+import argparse,getpass
+from pathlib import Path
+root=Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--root',default=str(root));p.add_argument('--user',default=getpass.getuser());p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+text=(root/'deployment/rn-navigation.service.in').read_text().replace('@RN_ROOT@',str(Path(a.root).resolve())).replace('@RN_USER@',a.user);a.output.write_text(text);print(a.output)

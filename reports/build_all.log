@@ -1,0 +1,18 @@
+Starting >>> rn_base
+Finished <<< rn_base [0.08s]
+Starting >>> rn_description
+Finished <<< rn_description [0.06s]
+Starting >>> rn_navigation
+Finished <<< rn_navigation [0.06s]
+Starting >>> rn_odometry
+Finished <<< rn_odometry [14.2s]
+Starting >>> rn_rviz
+Finished <<< rn_rviz [8.76s]
+Starting >>> rn_safety
+Finished <<< rn_safety [0.43s]
+Starting >>> rn_sensors
+Finished <<< rn_sensors [0.10s]
+Starting >>> rn_bringup
+Finished <<< rn_bringup [0.20s]
+
+Summary: 8 packages finished [24.0s]

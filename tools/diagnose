@@ -1,0 +1,4 @@
+#!/usr/bin/python3
+import argparse,subprocess
+p=argparse.ArgumentParser(description='Record encoder/odom/depth/scan continuity, read-only');p.add_argument('--seconds',type=float,default=30);a=p.parse_args()
+subprocess.run(['docker','exec','rn-navigation','bash','-lc','source /opt/ros/humble/setup.bash; exec python3 /workspace/tools/diagnose_ros.py "$@"','_', '--seconds',str(a.seconds)],check=True)

@@ -1,0 +1,355 @@
+BÁO CÁO THỬ NGHIỆM ĐIỀU KHIỂN TỐC ĐỘ ESP32 Ở 30 RPM
+Dự án: Robot di động Visual SLAM trong môi trường trong nhà
+Ngày thử nghiệm: 29/11/2026
+Nguồn kết quả: log Serial của các lượt chạy thực tế và kiểm tra Build PlatformIO.
+Báo cáo được tạo lại từ dữ liệu lưu trong phiên làm việc; không chạy thêm động cơ khi xuất báo cáo.
+
+1. MỤC TIÊU VÀ PHẠM VI
+- Điều chỉnh độc lập hai bánh để bám tốc độ tiến 30 RPM.
+- Tìm cấu hình đáp ứng nhanh, sai số trung bình nhỏ và dao động hợp lý.
+- So sánh PI với PID có D thường và D có lọc; giữ D chỉ khi có lợi ích rõ.
+- Giữ nguyên GPIO, phần cứng và quy ước chiều đã được người dùng kiểm thử.
+- Đây là thử nghiệm hiệu chỉnh thực hành, không phải chứng nhận chất lượng hay phép đo tốc độ độc lập đã hiệu chuẩn.
+
+2. ĐIỀU KIỆN VÀ CẤU HÌNH
+- ESP32 DevKit V1, Arduino Framework, PlatformIO, hai BTS7960, hai động cơ JGB37-520.
+- Người dùng xác nhận robot kê chắc để hai bánh quay tự do và cho phép chạy thử.
+- Mục tiêu của bài thử PI/PID: cả hai bánh tiến 30 RPM; thử PWM hở vòng không có mục tiêu RPM.
+- Encoder: ngắt cạnh lên kênh A, đọc B xác định chiều; 330 số đếm/vòng bánh đã được người dùng đo.
+- Quy ước: robot tiến thì lệnh Motor và RPM đều dương; hệ số chiều Motor và Encoder giữ nguyên.
+- Kết nối USB Serial: /dev/ttyUSB0, 115200 baud. Serial Monitor đóng trong lúc script đo giữ cổng.
+- Giới hạn PWM bài thử: 0..150 trên thang PWM 8 bit 0..255; chưa đánh giá toàn bộ dải công suất.
+- Mỗi lượt thử tối đa 8 giây, chờ ít nhất 2 giây giữa các lượt; script chờ khoảng 2.5 giây sau khi gửi dừng.
+- Có lệnh S dừng, tự dừng hết giờ, kiểm tra chiều RPM âm khi thử tiến và kiểm tra mất phản hồi encoder.
+- Không có dữ liệu ghi điện áp, dòng điện, nhiệt độ, tải định lượng hoặc tốc độ từ thiết bị đo bên ngoài.
+- Kết quả là tốc độ do chính encoder cung cấp; chưa xác minh bằng máy đo RPM độc lập.
+
+3. CÁCH ĐO VÀ ĐÁNH GIÁ
+3.1. Điều khiển
+  e = RPM_mục_tiêu - RPM_đo
+  P = Kp * e
+  I được cộng thêm Ki * e * dt, với dt tính bằng giây.
+  D thường = -Kd * (RPM_đo_hiện_tại - RPM_đo_trước) / dt.
+  Đạo hàm lấy trên phản hồi tốc độ để tránh xung D do thay đổi mục tiêu.
+  Đầu ra được giới hạn; tích phân không tiếp tục đẩy đầu ra xa hơn giới hạn bão hòa.
+  Mỗi bánh dùng một đối tượng PID riêng và xóa trạng thái trước mỗi lượt.
+
+3.2. Thông số đánh giá
+- Trung bình, min, max, độ lệch chuẩn và PWM trung bình trong phụ lục A lấy ở khoảng 2 giây cuối của mỗi lượt đang chạy.
+- Độ lệch chuẩn thể hiện mức phân tán quanh tốc độ trung bình; không phải biên độ lớn nhất.
+- RMS sai số = sqrt(trung_bình((RPM_đo - 30)^2)). Phụ lục B dùng các mẫu từ giây thứ 3 đến trước khi dừng ở giây thứ 8.
+- RMS thay đổi PWM = sqrt(trung_bình((PWM[k] - PWM[k-1])^2)), cùng cửa sổ với RMS sai số; dùng để đánh giá mức thay đổi lệnh giữa các mẫu.
+- Thời gian đạt 27 RPM là lần đầu phản hồi đạt 90% mục tiêu. Đây KHÔNG phải thời gian xác lập; tốc độ có thể rời ngưỡng sau đó.
+- Mốc thời gian theo log firmware; mẫu RPM được tính từ cửa sổ các xung thực tế, nên thời điểm đạt ngưỡng có sai số do lấy mẫu.
+- Không dùng riêng tốc độ trung bình để kết luận ổn định: dao động lớn vẫn có thể cho trung bình gần 30 RPM.
+
+4. TỔNG QUAN QUÁ TRÌNH
+Có 34 lượt thử có dữ liệu trong các nhóm liệt kê ở phụ lục A. Một lượt R 40 tự dừng sớm vì không có xung; các lượt còn lại có dữ liệu chạy khoảng 8 giây.
+Lần truy cập Serial ban đầu bị gián đoạn do Monitor khác đang giữ cổng. Lần đó không có bộ log đầy đủ để đánh giá, nên không tính vào 34 lượt trên.
+Ban đầu môi trường sandbox không nhìn thấy cổng USB; truy cập ngoài sandbox mới xác nhận được /dev/ttyUSB0. Đây là giới hạn truy cập công cụ, không phải lỗi PID.
+
+4.1. Đo PWM hở vòng
+- PWM 40: bánh trái đạt khoảng 23.20 RPM ở cuối lượt; bánh phải không có xung và bài thử tự dừng sớm.
+- PWM 60: bánh trái đạt khoảng 68.23 RPM; bánh phải trung bình khoảng 43.20 RPM và dao động đáng kể.
+- Hai bánh phản ứng khác nhau, không thể dùng cùng PWM để bảo đảm cùng RPM.
+- Không kết luận nguyên nhân bánh phải không quay ở PWM 40 chỉ từ dữ liệu này; ma sát, vùng chết, nguồn hoặc cơ khí đều cần phép kiểm tra riêng.
+
+4.2. PI và chu kỳ 100 ms
+- Thử nhiều cặp Kp/Ki riêng cho từng bánh; trung bình đã gần 30 RPM nhưng bánh phải còn dao động lớn.
+- Tăng Kp hoặc Ki không luôn làm tốt hơn. Ví dụ Kp phải = 1.5, Ki phải = 4 ở chu kỳ 100 ms gây dao động mạnh.
+- Bù trước PWM 42/54 được thử vì đây là vùng PWM duy trì gần 30 RPM quan sát từ các lượt PI.
+- Cấu hình bù trước đã thử giúp khởi động nhanh hơn trong một số lượt nhưng chưa giảm được dao động bánh phải; không được giữ trong bản cuối.
+- Không suy rộng rằng mọi phương pháp bù trước đều không có ích; chỉ loại các cấu hình đã thử.
+
+4.3. Giảm trễ và cải tiến phép đo
+- Thử chu kỳ 50 ms cho điều khiển nhanh hơn, nhưng đếm xung trong cửa sổ ngắn làm lượng tử hóa RPM lớn hơn.
+- Với cách đếm theo cửa sổ: 1 xung/100 ms tương ứng khoảng 1.82 RPM; 1 xung/50 ms khoảng 3.64 RPM; 1 xung/20 ms khoảng 9.09 RPM.
+- Vì vậy, chỉ rút ngắn chu kỳ mà giữ cách tính cũ không phù hợp để đo mượt ở 30 RPM.
+- Bản cuối lưu thời điểm cạnh encoder bằng micros(), đồng thời đọc số đếm và thời điểm trong cùng vùng bảo vệ.
+- Khi có xung liên tục, RPM = delta_số_đếm * 60000000 / (330 * delta_thời_điểm_cạnh_us).
+- Lúc vừa bắt đầu sau khi dừng lâu, mẫu đầu dùng khoảng thời gian lấy mẫu; khi chưa có cạnh mới thì giữ RPM gần nhất trong thời gian cho phép.
+- Sau 200 ms không có cạnh mới, phản hồi được đưa về 0. Đây là độ trễ phát hiện dừng cần tính đến khi mở rộng hệ thống.
+- PID chỉ cập nhật khi có mẫu RPM mới, chu kỳ mục tiêu 20 ms; giữ ngắt cạnh lên A và 330 xung/vòng.
+- Cách đo này giảm sai số do biên cửa sổ đếm xung; không chứng minh mọi dao động còn lại đều là dao động cơ khí.
+
+4.4. Chọn PI cuối
+- Bánh trái: Kp = 0.6, Ki = 7, Kd = 0.
+- Bánh phải: Kp = 2, Ki = 10, Kd = 0.
+- Kp phải = 3 hoặc 4 với Ki = 12 ở chu kỳ 20 ms làm dao động tăng, nên bị loại.
+- Ki phải = 6 hoặc cặp Kp/Ki = 1.8/8 không tốt hơn rõ so với 2/10 trong các lượt đo.
+- Ba lượt xác nhận mặc định cho trung bình cuối lượt: trái 30.0006..30.0023 RPM; phải 29.9779..29.9964 RPM.
+- Khoảng min/max cuối lượt gộp ba lượt: trái 29.341..30.611 RPM; phải 25.353..33.817 RPM.
+- Lần đầu đạt 27 RPM: trái 357..376 ms; phải 277..436 ms. Không được ghi các giá trị này thành thời gian xác lập.
+
+5. THỬ THÀNH PHẦN D VÀ GIẢI THÍCH QUYẾT ĐỊNH
+5.1. Cách so sánh
+- Giữ Kp/Ki trái = 0.6/7 và phải = 2/10, không đồng thời đổi Encoder hoặc Motor trong nhóm thử D.
+- Nhóm D thường: PI đối chứng, sau đó Kd trái/phải = 0.002/0.005 và 0.005/0.015.
+- Nhóm D có lọc: PI đối chứng trước, Kd trái/phải = 0.005/0.02, rồi 0.01/0.05, cuối cùng PI đối chứng sau.
+- Lọc thông thấp bậc một với tau = 0.04 s:
+    alpha = dt / (tau + dt)
+    rate_lọc = rate_lọc_trước + alpha * (rate_đo - rate_lọc_trước)
+    D = -Kd * rate_lọc.
+- Kd = 0 thì phần D không đóng góp, dù bản thử có chứa mã lọc.
+
+5.2. D có tác dụng gì về nguyên lý?
+- D phản ứng với tốc độ thay đổi của phản hồi. Trong điều kiện phù hợp, nó có thể giảm vọt lố và tăng độ tắt dần.
+- Tuy nhiên, phép đạo hàm cũng nhạy với biến thiên nhanh và nhiễu đo.
+- Ví dụ RPM thay đổi 2 RPM trong 0.02 s cho rate = 100 RPM/s; với Kd = 0.05, đóng góp D chưa lọc có độ lớn 5 đơn vị PWM.
+- Lọc D làm giảm thành phần biến thiên nhanh nhưng cũng bổ sung trễ; không bảo đảm chất lượng vòng điều khiển sẽ tốt hơn.
+- Đây là giải thích cơ chế; dữ liệu thử không đủ để tách riêng ảnh hưởng nhiễu encoder, cơ khí và động học nguồn/động cơ.
+
+5.3. Kết quả quan sát
+- RMS sai số bánh phải của các lượt PI đối chứng: khoảng 1.46..1.79 RPM, cửa sổ 3..8 s.
+- D thường Kd phải = 0.005 và 0.015: lần lượt khoảng 1.58 và 1.52 RPM; không tách biệt rõ khỏi mức biến thiên của PI.
+- D lọc Kd phải = 0.02: RMS khoảng 1.57 RPM, vẫn gần PI.
+- D lọc Kd phải = 0.05: RMS tăng lên khoảng 4.74 RPM; RPM trong cửa sổ đánh giá khoảng 19.88..39.77.
+- RMS thay đổi PWM bánh phải ở D lọc 0.05 là khoảng 18.53 đơn vị PWM/mẫu; PI đối chứng khoảng 1.72..2.99.
+- Một cấu hình D nhỏ làm RMS bánh trái giảm trong một lượt, nhưng các mức khác không cho lợi ích nhất quán; chưa có bằng chứng lặp lại đủ để giữ D chỉ vì thay đổi rất nhỏ này.
+- Thời gian đạt ngưỡng của bánh phải thay đổi giữa các lượt, kể cả PI. Do đó không kết luận D luôn làm chậm hoặc luôn làm nhanh từ một lượt đơn lẻ.
+
+5.4. Quyết định
+- Quay lại PI vì D chưa chứng minh được lợi ích rõ, còn một mức D đã làm dao động và thay đổi PWM tăng mạnh.
+- Quyết định này áp dụng cho các hệ số đã thử, mục tiêu 30 RPM, chu kỳ 20 ms và điều kiện kê bánh hiện tại.
+- KHÔNG kết luận D luôn vô ích hoặc PI là tối ưu toàn cục; chưa khảo sát đồng thời lại toàn bộ Kp/Ki/Kd, nhiều hằng số lọc hoặc các điều kiện tải khác.
+- Mỗi cấu hình D có ít lượt thử; chưa có phân tích ý nghĩa thống kê. Dữ liệu phục vụ quyết định kỹ thuật thực hành, không phải chứng minh thống kê.
+
+6. KHÔI PHỤC VÀ TRẠNG THÁI CUỐI
+- Trước thử D đã sao lưu config.h, pid.h, pid.cpp và lưu SHA-256 của từng file.
+- Sau thử đã khôi phục ba file giống hệt từng byte so với bản PI trước thử; không chỉ đặt Kd về 0 rồi để lại mã thử.
+- Build và Upload bản PI khôi phục đều thành công. Kiểm tra thuật toán trên máy tính cũng đạt; các kiểm tra này không thay thế phép chạy động cơ.
+- Chạy thêm hai lượt xác nhận sau khôi phục. Trung bình cuối lượt:
+    Lượt 1: trái 29.9951 RPM, phải 30.0235 RPM.
+    Lượt 2: trái 30.0028 RPM, phải 29.9986 RPM.
+- Sau khi kết thúc, log xác nhận chế độ STOP, RPM hai bánh bằng 0 và PWM hai bánh bằng 0; cổng được giải phóng.
+- Chưa tạo commit. Firmware chờ lệnh T, chạy hai bánh tiến 30 RPM tối đa 8 giây; S để dừng sớm.
+
+7. GIỚI HẠN VÀ CÁCH SỬ DỤNG KẾT QUẢ TRONG ĐỒ ÁN
+- Có thể báo cáo: đã hiệu chỉnh PI ở 30 RPM khi kê bánh, có số liệu trung bình, dao động và so sánh D.
+- Không nên báo cáo: tốc độ luôn đúng tuyệt đối 30 RPM; bánh phải vẫn có dao động đo được.
+- Chưa kiểm tra robot đặt trên sàn, tải thay đổi, pin yếu, nhiều mức tốc độ, quay lùi có PID hoặc tác động nhiễu tải có kiểm soát.
+- Chưa đo độc lập tốc độ thực, chưa kiểm tra mô hình động cơ, dòng điện hay nhiệt độ driver.
+- Các lượt liên tiếp có thể chịu ảnh hưởng vị trí rotor ban đầu, nhiệt độ và nguồn; chưa đo để tách riêng các yếu tố này.
+- Kiểm tra mất xung chỉ là bảo vệ của bài thử; chưa đánh giá đầy đủ an toàn chức năng cho robot vận hành.
+- Bước tiếp theo khi được cho phép: kiểm tra dưới tải thực, xác định dung sai RPM mong muốn và đo thời gian xác lập theo dung sai đó trước khi kết luận đạt yêu cầu điều hướng.
+
+PHỤ LỤC A. TOÀN BỘ CÁC LƯỢT CÓ LOG
+Bộ ba hệ số viết theo thứ tự (Kp; Ki; Kd). Đơn vị RPM, thời gian ms.
+TB/Min/Max/SD/PWMtb lấy trong khoảng 2 giây cuối đang chạy; t90 là lần đầu đạt 27 RPM.
+
+Nhóm: open40 | chu kỳ mục tiêu 100 ms
+Cấu hình: PWM hở vòng: L 40; R 40.
+Log gốc: esp32_pid_open40_1795954748.json
+
+  Lượt 1, lệnh L 40, số mẫu đang chạy: 80
+    Trái: TB=23.2031; Min=21.818; Max=23.636; SD=0.7743; PWMtb=40.000; t90=chưa đạt.
+    Phải: TB=0.0000; Min=0.000; Max=0.000; SD=0.0000; PWMtb=0.000; t90=chưa đạt.
+  Lượt 2, lệnh R 40, số mẫu đang chạy: 15
+    Trái: TB=0.0000; Min=0.000; Max=0.000; SD=0.0000; PWMtb=0.000; t90=chưa đạt.
+    Phải: TB=0.0000; Min=0.000; Max=0.000; SD=0.0000; PWMtb=40.000; t90=chưa đạt.
+    Thông báo firmware: Loi: khong co xung encoder. Da dung.
+
+Nhóm: open60 | chu kỳ mục tiêu 100 ms
+Cấu hình: PWM hở vòng: L 60; R 60.
+Log gốc: esp32_pid_open60_1795954788.json
+
+  Lượt 1, lệnh L 60, số mẫu đang chạy: 80
+    Trái: TB=68.2253; Min=67.273; Max=69.091; SD=0.9080; PWMtb=60.000; t90=96.
+    Phải: TB=0.0000; Min=0.000; Max=0.000; SD=0.0000; PWMtb=0.000; t90=chưa đạt.
+  Lượt 2, lệnh R 60, số mẫu đang chạy: 80
+    Trái: TB=0.0000; Min=0.000; Max=0.000; SD=0.0000; PWMtb=0.000; t90=chưa đạt.
+    Phải: TB=43.2033; Min=30.909; Max=58.182; SD=7.2491; PWMtb=60.000; t90=196.
+
+Nhóm: pi_first | chu kỳ mục tiêu 100 ms
+Cấu hình: PI: trái (0.5;4;0), phải (0.6;4;0); lặp 2 lượt.
+Log gốc: esp32_pid_pi_first_1795954851.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 80
+    Trái: TB=30.1299; Min=27.273; Max=32.727; SD=1.4382; PWMtb=41.810; t90=696.
+    Phải: TB=30.4763; Min=23.636; Max=41.818; SD=5.3202; PWMtb=53.905; t90=896.
+  Lượt 2, lệnh T, số mẫu đang chạy: 80
+    Trái: TB=29.9567; Min=27.273; Max=32.727; SD=1.5486; PWMtb=42.190; t90=697.
+    Phải: TB=29.8701; Min=23.636; Max=38.182; SD=3.9901; PWMtb=54.619; t90=797.
+
+Nhóm: pi_rightkp | chu kỳ mục tiêu 100 ms
+Cấu hình: PI: trái (0.5;4;0), phải lần lượt (1;3;0), (0.7;6;0).
+Log gốc: esp32_pid_pi_rightkp_1795954895.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 80
+    Trái: TB=29.9567; Min=29.091; Max=30.909; SD=0.9080; PWMtb=42.286; t90=696.
+    Phải: TB=30.2164; Min=21.818; Max=40.000; SD=4.9706; PWMtb=54.381; t90=796.
+  Lượt 2, lệnh T, số mẫu đang chạy: 80
+    Trái: TB=30.0433; Min=27.273; Max=32.727; SD=1.2058; PWMtb=42.143; t90=696.
+    Phải: TB=30.0433; Min=20.000; Max=38.182; SD=5.1310; PWMtb=54.476; t90=596.
+
+Nhóm: pi_more | chu kỳ mục tiêu 100 ms
+Cấu hình: PI: trái (0.5;4;0), phải lần lượt (1.5;4;0), (0.5;10;0).
+Log gốc: esp32_pid_pi_more_1795954942.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 80
+    Trái: TB=30.0433; Min=27.273; Max=32.727; SD=1.3299; PWMtb=41.810; t90=696.
+    Phải: TB=28.9178; Min=0.000; Max=56.364; SD=16.3868; PWMtb=54.762; t90=796.
+  Lượt 2, lệnh T, số mẫu đang chạy: 80
+    Trái: TB=29.9567; Min=27.273; Max=32.727; SD=1.5486; PWMtb=42.048; t90=696.
+    Phải: TB=30.3030; Min=12.727; Max=45.455; SD=9.0881; PWMtb=53.524; t90=296.
+
+Nhóm: feedforward | chu kỳ mục tiêu 100 ms
+Cấu hình: Bù trước PWM trái/phải = 42/54. Trái (0.15;1;0); phải lần lượt (0.15;1;0), (0.2;2;0).
+Log gốc: esp32_pid_feedforward_1795955087.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 80
+    Trái: TB=29.9567; Min=29.091; Max=30.909; SD=0.9080; PWMtb=41.190; t90=296.
+    Phải: TB=30.2164; Min=18.182; Max=45.455; SD=8.3126; PWMtb=55.095; t90=296.
+  Lượt 2, lệnh T, số mẫu đang chạy: 80
+    Trái: TB=29.9567; Min=29.091; Max=30.909; SD=0.9080; PWMtb=41.381; t90=296.
+    Phải: TB=29.6969; Min=21.818; Max=41.818; SD=6.4791; PWMtb=54.714; t90=296.
+
+Nhóm: sample50 | chu kỳ mục tiêu 50 ms
+Cấu hình: Không bù trước. Trái (0.5;4;0); phải lần lượt (0.6;4;0), (1;4;0).
+Log gốc: esp32_pid_sample50_1795955178.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 160
+    Trái: TB=29.9778; Min=25.455; Max=32.727; SD=2.2400; PWMtb=41.220; t90=596.
+    Phải: TB=29.9779; Min=21.818; Max=36.364; SD=3.9165; PWMtb=54.220; t90=946.
+  Lượt 2, lệnh T, số mẫu đang chạy: 160
+    Trái: TB=29.9778; Min=29.091; Max=32.727; SD=1.5614; PWMtb=41.512; t90=646.
+    Phải: TB=30.1553; Min=21.818; Max=40.000; SD=3.9544; PWMtb=54.659; t90=1046.
+
+Nhóm: sample50strong | chu kỳ mục tiêu 50 ms
+Cấu hình: Trái (0.5;4;0); phải lần lượt (1.2;8;0), (1;12;0).
+Log gốc: esp32_pid_sample50strong_1795955220.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 160
+    Trái: TB=30.0665; Min=29.091; Max=32.727; SD=1.6110; PWMtb=41.683; t90=646.
+    Phải: TB=29.9779; Min=21.818; Max=36.364; SD=3.5719; PWMtb=54.390; t90=346.
+  Lượt 2, lệnh T, số mẫu đang chạy: 160
+    Trái: TB=30.0665; Min=25.455; Max=32.727; SD=1.9711; PWMtb=41.829; t90=597.
+    Phải: TB=30.1554; Min=18.182; Max=40.000; SD=5.9151; PWMtb=53.878; t90=197.
+
+Nhóm: sample20 | chu kỳ mục tiêu 20 ms
+Cấu hình: RPM theo thời điểm cạnh. Trái (0.5;4;0); phải lần lượt (1.2;8;0), (2;10;0).
+Log gốc: esp32_pid_sample20_1795955360.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=29.9896; Min=29.455; Max=30.401; SD=0.2132; PWMtb=41.535; t90=597.
+    Phải: TB=30.0342; Min=26.347; Max=35.530; SD=2.0101; PWMtb=54.248; t90=357.
+  Lượt 2, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=29.9989; Min=29.455; Max=30.469; SD=0.2520; PWMtb=41.683; t90=596.
+    Phải: TB=29.9929; Min=27.013; Max=33.270; SD=1.4837; PWMtb=54.485; t90=176.
+
+Nhóm: final_candidates | chu kỳ mục tiêu 20 ms
+Cấu hình: Trái (0.6;7;0); phải lần lượt (3;12;0), (4;12;0).
+Log gốc: esp32_pid_final_candidates_1795955406.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=30.0019; Min=29.526; Max=30.455; SD=0.2469; PWMtb=41.644; t90=256.
+    Phải: TB=29.9660; Min=17.963; Max=44.211; SD=6.5280; PWMtb=54.040; t90=56.
+  Lượt 2, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=29.9618; Min=29.494; Max=30.367; SD=0.1949; PWMtb=41.960; t90=356.
+    Phải: TB=31.4428; Min=15.399; Max=48.108; SD=8.2153; PWMtb=49.762; t90=56.
+
+Nhóm: right_refine | chu kỳ mục tiêu 20 ms
+Cấu hình: Trái (0.6;7;0); phải lần lượt (2;6;0), (1.8;8;0).
+Log gốc: esp32_pid_right_refine_1795955458.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=30.0068; Min=29.412; Max=30.423; SD=0.2599; PWMtb=41.842; t90=336.
+    Phải: TB=30.0001; Min=26.665; Max=33.641; SD=1.7464; PWMtb=53.881; t90=596.
+  Lượt 2, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=29.9977; Min=29.430; Max=30.423; SD=0.2255; PWMtb=41.891; t90=356.
+    Phải: TB=30.0098; Min=25.157; Max=34.202; SD=1.6876; PWMtb=54.089; t90=436.
+
+Nhóm: verified_defaults | chu kỳ mục tiêu 20 ms
+Cấu hình: Mặc định đã lưu: trái (0.6;7;0), phải (2;10;0); lặp 3 lượt.
+Log gốc: esp32_pid_verified_defaults_1795955567.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=30.0006; Min=29.481; Max=30.355; SD=0.1980; PWMtb=41.911; t90=357.
+    Phải: TB=29.9779; Min=26.504; Max=33.726; SD=1.4672; PWMtb=53.941; t90=277.
+  Lượt 2, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=30.0009; Min=29.506; Max=30.611; SD=0.2362; PWMtb=42.218; t90=376.
+    Phải: TB=29.9813; Min=25.353; Max=33.817; SD=1.6390; PWMtb=53.653; t90=436.
+  Lượt 3, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=30.0023; Min=29.341; Max=30.427; SD=0.2429; PWMtb=42.426; t90=376.
+    Phải: TB=29.9964; Min=26.979; Max=33.535; SD=1.6272; PWMtb=53.733; t90=336.
+
+Nhóm: d_raw_small | chu kỳ mục tiêu 20 ms
+Cấu hình: Giữ Kp/Ki trái = 0.6/7, phải = 2/10. Kd trái/phải lần lượt 0/0; 0.002/0.005; 0.005/0.015.
+Log gốc: esp32_pid_d_raw_small_1795955867.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=30.0182; Min=29.422; Max=30.384; SD=0.1796; PWMtb=41.950; t90=337.
+    Phải: TB=29.9915; Min=26.707; Max=33.283; SD=1.5423; PWMtb=53.970; t90=177.
+  Lượt 2, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=30.0005; Min=29.700; Max=30.333; SD=0.1543; PWMtb=41.931; t90=336.
+    Phải: TB=30.0015; Min=27.136; Max=33.766; SD=1.5850; PWMtb=53.851; t90=576.
+  Lượt 3, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=30.0008; Min=29.556; Max=30.450; SD=0.2377; PWMtb=42.396; t90=336.
+    Phải: TB=29.9942; Min=26.121; Max=32.870; SD=1.5364; PWMtb=53.584; t90=476.
+
+Nhóm: d_filtered | chu kỳ mục tiêu 20 ms
+Cấu hình: Giữ Kp/Ki như trên; lọc D có tau = 0.04 s. Kd trái/phải lần lượt 0/0; 0.005/0.02; 0.01/0.05; 0/0.
+Log gốc: esp32_pid_d_filtered_1795956072.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=29.9933; Min=29.548; Max=30.518; SD=0.1899; PWMtb=42.158; t90=356.
+    Phải: TB=30.0185; Min=27.295; Max=34.310; SD=1.5828; PWMtb=53.832; t90=676.
+  Lượt 2, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=30.0052; Min=29.452; Max=30.462; SD=0.2165; PWMtb=42.307; t90=376.
+    Phải: TB=30.0159; Min=26.155; Max=33.433; SD=1.5860; PWMtb=53.921; t90=56.
+  Lượt 3, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=29.9934; Min=29.447; Max=30.474; SD=0.2201; PWMtb=42.455; t90=376.
+    Phải: TB=29.9406; Min=19.876; Max=38.792; SD=4.5347; PWMtb=54.257; t90=236.
+  Lượt 4, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=29.9914; Min=29.514; Max=30.486; SD=0.2182; PWMtb=42.465; t90=376.
+    Phải: TB=30.0163; Min=26.283; Max=35.520; SD=1.7996; PWMtb=53.832; t90=496.
+
+Nhóm: pi_restored_after_d | chu kỳ mục tiêu 20 ms
+Cấu hình: Khôi phục đúng nguồn PI trước thử D: trái (0.6;7;0), phải (2;10;0); lặp 2 lượt.
+Log gốc: esp32_pid_pi_restored_after_d_1795956173.json
+
+  Lượt 1, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=29.9951; Min=29.468; Max=30.515; SD=0.1968; PWMtb=42.119; t90=356.
+    Phải: TB=30.0235; Min=27.250; Max=34.307; SD=1.6127; PWMtb=53.802; t90=656.
+  Lượt 2, lệnh T, số mẫu đang chạy: 400
+    Trái: TB=30.0028; Min=29.479; Max=30.464; SD=0.2326; PWMtb=42.356; t90=336.
+    Phải: TB=29.9986; Min=26.413; Max=33.294; SD=1.5272; PWMtb=53.921; t90=376.
+
+PHỤ LỤC B. SO SÁNH D TRÊN CÙNG CỬA SỔ 3..8 GIÂY
+RMSE là RMS sai số so với 30 RPM; dPWM_RMS là RMS chênh lệch PWM giữa hai mẫu liên tiếp.
+
+  Mẫu so sánh 1: Kd trái/phải=0/0; tau=0.0 s.
+    Trái: TB=29.9978; RMSE=0.2095; Min=29.363; Max=30.449; dPWM_RMS=0.4909.
+    Phải: TB=30.1611; RMSE=1.4645; Min=26.707; Max=33.283; dPWM_RMS=1.7169.
+  Mẫu so sánh 2: Kd trái/phải=0.002/0.005; tau=0.0 s.
+    Trái: TB=30.0090; RMSE=0.1563; Min=29.567; Max=30.333; dPWM_RMS=0.3585.
+    Phải: TB=30.1938; RMSE=1.5794; Min=26.436; Max=33.766; dPWM_RMS=2.4764.
+  Mẫu so sánh 3: Kd trái/phải=0.005/0.015; tau=0.0 s.
+    Trái: TB=29.9988; RMSE=0.2288; Min=29.490; Max=30.561; dPWM_RMS=0.7471.
+    Phải: TB=30.1794; RMSE=1.5157; Min=26.121; Max=33.106; dPWM_RMS=3.2592.
+  Mẫu so sánh 4: Kd trái/phải=0/0; tau=0.04 s.
+    Trái: TB=29.9964; RMSE=0.1842; Min=29.502; Max=30.518; dPWM_RMS=0.4345.
+    Phải: TB=30.1804; RMSE=1.5829; Min=27.074; Max=34.310; dPWM_RMS=2.2334.
+  Mẫu so sánh 5: Kd trái/phải=0.005/0.02; tau=0.04 s.
+    Trái: TB=29.9997; RMSE=0.2183; Min=29.452; Max=30.549; dPWM_RMS=0.6400.
+    Phải: TB=30.1893; RMSE=1.5747; Min=26.155; Max=33.438; dPWM_RMS=2.7934.
+  Mẫu so sánh 6: Kd trái/phải=0.01/0.05; tau=0.04 s.
+    Trái: TB=29.9978; RMSE=0.2236; Min=29.447; Max=30.546; dPWM_RMS=0.6616.
+    Phải: TB=30.1542; RMSE=4.7418; Min=19.876; Max=39.773; dPWM_RMS=18.5250.
+  Mẫu so sánh 7: Kd trái/phải=0/0; tau=0.04 s.
+    Trái: TB=29.9994; RMSE=0.2153; Min=29.409; Max=30.486; dPWM_RMS=0.7226.
+    Phải: TB=30.1955; RMSE=1.7949; Min=26.283; Max=36.197; dPWM_RMS=2.9879.
+
+PHỤ LỤC C. CÁC FILE DỮ LIỆU TRONG PHIÊN LÀM VIỆC
+- /tmp/esp32_pid_30rpm_verified.csv: dữ liệu ba lượt xác nhận bộ PI mặc định trước thử D.
+- /tmp/esp32_pi_vs_pid_d.csv: dữ liệu từng mẫu của bảy lượt so sánh PI và D.
+- /tmp/esp32_pi_vs_pid_d_summary.json: các chỉ số RMS và thay đổi PWM dùng trong phụ lục B.
+- /tmp/esp32_pid_pi_restored_after_d_1795956173.json: hai lượt xác nhận sau khôi phục PI.
+- /tmp/esp32_pi_before_d/manifest.json: dấu kiểm tra SHA-256 của ba file trước thử D.
+Các file /tmp là dữ liệu tạm của phiên; nên sao lưu nếu cần giữ lâu dài.
+Báo cáo này chứa số liệu tổng hợp để đọc độc lập, không bắt buộc mở log gốc.
+
+KẾT LUẬN
+Giữ PI: trái Kp=0.6, Ki=7, Kd=0; phải Kp=2, Ki=10, Kd=0.
+Các phép thử D đã thực hiện chưa cho cải thiện rõ đủ để giữ lại. Bản PI đã được khôi phục và xác nhận chạy lại.
+Kết quả có giá trị trong phạm vi 30 RPM khi kê bánh; cần kiểm tra dưới tải trước khi dùng làm kết luận cho robot vận hành trên sàn.

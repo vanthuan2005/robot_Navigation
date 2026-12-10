@@ -1,0 +1,18 @@
+[Unit]
+Description=Standalone encoder navigation (new project)
+Requires=docker.service
+After=docker.service network-online.target
+RequiresMountsFor=@RN_ROOT@
+
+[Service]
+Type=simple
+User=@RN_USER@
+SupplementaryGroups=docker dialout
+Environment=RN_ENCODER_CPUSET=3
+ExecStart=@RN_ROOT@/tools/robot run --role jetson
+ExecStop=@RN_ROOT@/tools/robot stop --role jetson
+Restart=no
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+<library path="rn_rviz">
+  <class name="rn_rviz/AutoPanel" type="rn_rviz::AutoPanel" base_class_type="rviz_common::Panel">
+    <description>Request AUTO while stationary, stop navigation, and reset faults.</description>
+  </class>
+</library>

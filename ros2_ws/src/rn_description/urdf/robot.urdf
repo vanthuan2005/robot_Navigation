@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="robot_navigation">
+  <link name="base_footprint" />
+  <joint name="base_link_joint" type="fixed">
+    <parent link="base_footprint" />
+    <child link="base_link" />
+    <origin xyz="0 0 0.03249997711" rpy="0 0 0" />
+  </joint>
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rn_description/meshes/base_link.stl" />
+      </geometry>
+      <material name="base_link_material">
+        <color rgba=".65 .68 .72 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.06000000763 -1.907348626e-09 0.04679999924" />
+      <geometry>
+        <box size="0.39 0.3876602097 0.1359999924" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="left_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rn_description/meshes/left_wheel_link.stl" />
+      </geometry>
+      <material name="left_wheel_link_material">
+        <color rgba=".12 .12 .12 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.004 0" />
+      <geometry>
+        <box size="0.06499995422 0.035 0.06499995422" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_wheel_link_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="left_wheel_link" />
+    <origin xyz="0 0.1364999943 0" rpy="0 0 0" />
+  </joint>
+  <link name="right_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rn_description/meshes/right_wheel_link.stl" />
+      </geometry>
+      <material name="right_wheel_link_material">
+        <color rgba=".12 .12 .12 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0.004 0" />
+      <geometry>
+        <box size="0.06499995422 0.03500000763 0.06499995422" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_wheel_link_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="right_wheel_link" />
+    <origin xyz="0 -0.1364999943 0" rpy="0 0 0" />
+  </joint>
+  <link name="camera_body_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rn_description/meshes/camera_body_link.stl" />
+      </geometry>
+      <material name="camera_body_link_material">
+        <color rgba=".15 .35 .55 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-1.387778781e-17 -3.469446952e-18 -1.387778781e-17" />
+      <geometry>
+        <box size="0.025 0.08999998474 0.02500169373" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="camera_body_link_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="camera_body_link" />
+    <origin xyz="0.2225 1.907348633e-09 0.1308008423" rpy="0 0 0" />
+  </joint>
+  <link name="camera_mount_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rn_description/meshes/camera_mount_link.stl" />
+      </geometry>
+      <material name="camera_mount_link_material">
+        <color rgba=".15 .55 .45 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -6.938893904e-18" />
+      <geometry>
+        <box size="0.04 0.09088334656 0.08800001526" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="camera_mount_link_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="camera_mount_link" />
+    <origin xyz="0.19 1.907348633e-09 0.09480000305" rpy="0 0 0" />
+  </joint>
+  <link name="caster_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://rn_description/meshes/caster_link.stl" />
+      </geometry>
+      <material name="caster_link_material">
+        <color rgba=".4 .4 .4 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-1.387778781e-17 0 0" />
+      <geometry>
+        <box size="0.05690887451 0.08590841675 0.0399492836" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="caster_link_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="caster_link" />
+    <origin xyz="0.195 9.536743164e-09 -0.0124746418" rpy="0 0 0" />
+  </joint>
+</robot>

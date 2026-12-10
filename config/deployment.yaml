@@ -1,0 +1,13 @@
+domain_id: 42
+map: maps/active/ban_do.yaml
+jetson:
+  ssh: rbslam@192.168.0.121
+  root: /mnt/data/robot_Navigation
+  dds: deployment/dds/jetson.xml
+laptop:
+  dds: deployment/dds/laptop.xml
+images:
+  runtime: rn-runtime:humble
+  laptop: rn-laptop:humble
+  sensors: rn-sensors:humble
+laptop_required_for_auto: false

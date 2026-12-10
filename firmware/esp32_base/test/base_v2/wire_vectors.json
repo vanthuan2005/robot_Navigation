@@ -1,0 +1,26 @@
+[
+  {
+    "type": 8,
+    "sequence": 1,
+    "session": 7,
+    "uptime": 0,
+    "payload_hex": "010107000000",
+    "frame_hex": "04010806020101010207010101010101040101070101035bbe00"
+  },
+  {
+    "type": 1,
+    "sequence": 4294967295,
+    "session": 7,
+    "uptime": 12,
+    "payload_hex": "0000000000",
+    "frame_hex": "0401010506ffffffff070101020c0101010101010103abb700"
+  },
+  {
+    "type": 2,
+    "sequence": 0,
+    "session": 7,
+    "uptime": 100,
+    "payload_hex": "2900000064000000",
+    "frame_hex": "04010208010101010207010102640101022901010264010103d52b00"
+  }
+]

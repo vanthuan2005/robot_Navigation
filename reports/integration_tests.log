@@ -1,0 +1,7 @@
+PASS No remembered pose; AUTO refused before manual anchor
+PASS Actual binary UART, native encoder, depth scan, static anchor and Nav2 become ready
+PASS Explicit AUTO request completes fresh permit/nonce/MCU handshake in simulation
+PASS Depth/scan loss stops AUTO; recovery and reset never silently rearm
+PASS Fresh all-NaN scan is rejected as low coverage, not timestamp loss
+PASS A second map->odom publisher inhibits AUTO
+PASS Encoder gap invalidates manual anchor; restoring samples cannot clear unknown motion

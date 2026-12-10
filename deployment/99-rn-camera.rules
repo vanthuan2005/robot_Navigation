@@ -1,0 +1,4 @@
+# Install explicitly on the Jetson, then reconnect the D435i.
+SUBSYSTEM=="usb", ATTR{idVendor}=="8086", ATTR{idProduct}=="0b3a", MODE="0660", GROUP="video"
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="8086", ATTRS{idProduct}=="0b3a", MODE="0660", GROUP="video"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="8086", ATTRS{idProduct}=="0b3a", MODE="0660", GROUP="video"

@@ -1,0 +1,1 @@
+<CycloneDDS><Domain id="any"><General><Interfaces><NetworkInterface name="wlp61s0" multicast="false"/></Interfaces><AllowMulticast>false</AllowMulticast></General><Discovery><ParticipantIndex>auto</ParticipantIndex><MaxAutoParticipantIndex>80</MaxAutoParticipantIndex><Peers><Peer Address="127.0.0.1"/><Peer Address="192.168.0.121"/></Peers></Discovery></Domain></CycloneDDS>

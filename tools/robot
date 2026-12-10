@@ -1,0 +1,101 @@
+#!/usr/bin/python3
+"""Project-local build/start/view/stop/check. Never arms or sends a goal."""
+import argparse,fcntl,json,os,re,shlex,subprocess,sys,uuid
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'ros2_ws/src/rn_safety/scripts'))
+from runtime_config import RuntimeConfig
+
+def run(args,**kw):return subprocess.run(args,check=True,**kw)
+def output(args):return subprocess.check_output(args,text=True).strip()
+def names():return set(output(['docker','ps','--format','{{.Names}}']).splitlines())
+def image_exists(image):run(['docker','image','inspect',image],stdout=subprocess.DEVNULL)
+def docker_env(c,role):
+    dds='/workspace/'+c.deployment[role]['dds'];values={'RN_ROOT':'/workspace','RN_SESSION_ID':uuid.uuid4().hex,'ROS_DOMAIN_ID':str(c.deployment['domain_id']),'RMW_IMPLEMENTATION':'rmw_cyclonedds_cpp','ROS_LOCALHOST_ONLY':'0','CYCLONEDDS_URI':'file://'+dds,'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','HOME':'/tmp/rn-home','ROS_LOG_DIR':'/tmp/rn-ros/log'}
+    if role=='jetson':values.update(RN_ENCODER_CPUSET=os.environ.get('RN_ENCODER_CPUSET','3'),RN_PUBLICATION_CPUSET=os.environ.get('RN_PUBLICATION_CPUSET','0,3'))
+    return [x for k,v in values.items() for x in ['-e',k+'='+v]]
+def common(c,role,name,detached=False):
+    runtime=ROOT/'runtime';runtime.mkdir(exist_ok=True)
+    return ['docker','run','--rm','--init','--name',name,*(['-d'] if detached else []),'--network','host','--user',f'{os.getuid()}:{os.getgid()}','--mount',f'type=bind,source={ROOT},target=/workspace,readonly','--mount',f'type=bind,source={runtime},target=/workspace/runtime',*docker_env(c,role),'-w','/workspace/ros2_ws']
+def ros_command(launch):return ['bash','-lc','set -e; mkdir -p "$HOME"; source /opt/ros/humble/setup.bash; source install/setup.bash; exec ros2 launch rn_bringup '+launch]
+def ensure_built():
+    if not (ROOT/'ros2_ws/install/setup.bash').is_file():raise ValueError('Build the new workspace first: tools/robot build')
+def start_camera(c):
+    if 'rn-camera' in names():raise ValueError('rn-camera already running; stop the previous session first')
+    if not Path('/sys/bus/usb/devices').is_dir():raise ValueError('USB sysfs unavailable')
+    devices=[]
+    for entry in Path('/sys/bus/usb/devices').iterdir():
+        try:
+            if (entry/'idVendor').read_text().strip()=='8086' and (entry/'idProduct').read_text().strip()=='0b3a':devices.append(entry.resolve())
+        except OSError:pass
+    if len(devices)!=1:raise ValueError('Expected exactly one D435i')
+    cmd=common(c,'jetson','rn-camera',True)+['--cpuset-cpus',os.environ.get('RN_CAMERA_CPUSET','0'),'--mount','type=bind,source=/dev,target=/dev','--mount',f'type=bind,source={devices[0]},target={devices[0]}','--device-cgroup-rule','c 81:* rwm','--device-cgroup-rule','c 189:* rwm']
+    groups={p.stat().st_gid for p in Path('/dev').glob('video*')}
+    usb=Path('/dev/bus/usb')/f"{int((devices[0]/'busnum').read_text()):03}"/f"{int((devices[0]/'devnum').read_text()):03}"
+    if usb.exists():groups.add(usb.stat().st_gid)
+    for gid in sorted(groups):cmd+=['--group-add',str(gid)]
+    for entry in Path('/sys/bus/iio/devices').glob('iio:device*/dev'):
+        major=entry.read_text().strip().split(':')[0];cmd+=['--device-cgroup-rule',f'c {major}:* rwm']
+    run(cmd+[c.deployment['images']['sensors'],*ros_command('camera.launch.py')])
+def preflight(c):
+    old=names()&{'robot-navigation-auto','robot-navigation-record','robot_camera_check','robot-localization-jetson','rn-navigation','rn-camera'}
+    if old:raise ValueError('Conflicting stack/container; stop it explicitly first: '+', '.join(sorted(old)))
+    port=c.sensors['serial']['port'];fd=os.open(port,os.O_RDONLY|os.O_NONBLOCK|os.O_NOCTTY)
+    try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    finally:os.close(fd)
+    cmd=common(c,'jetson','rn-preflight')+[c.deployment['images']['runtime'],'bash','-lc','source /opt/ros/humble/setup.bash; source install/setup.bash; exec ros2 run rn_safety tf_authority_monitor --probe']
+    text=output(cmd);report=json.loads(text.splitlines()[-1])
+    if report['map_to_odom_sources'] or report['odom_to_base_sources'] or report['static_odom_sources']:raise ValueError('Existing navigation TF authority detected; no hardware opened')
+def nav_command(c,detached):
+    port=c.sensors['serial']['port'];group=str(Path(port).stat().st_gid)
+    return common(c,'jetson','rn-navigation',detached)+['--cpuset-cpus',os.environ.get('RN_STACK_CPUSET','0-3'),'--group-add',group,'--device',port+':'+port,c.deployment['images']['runtime'],*ros_command('jetson.launch.py')]
+def stop(role):
+    targets=['rn-navigation','rn-camera'] if role=='jetson' else ['rn-rviz']
+    for name in targets:
+        if name in names():run(['docker','stop','--time','10',name])
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['check','build','test','start','run','view','stop','status','deploy']);p.add_argument('--role',choices=['jetson','laptop'],default='laptop');p.add_argument('--image');p.add_argument('--apply',action='store_true');a=p.parse_args()
+    if a.action=='stop':stop(a.role);return
+    c=RuntimeConfig(ROOT)
+    if a.action=='check':
+        header=(ROOT/'firmware/esp32_base/include/base_geometry.h').read_text();match=re.search(r'BASE_GEOMETRY_ID = (\d+)u',header)
+        if not match or int(match[1])!=c.geometry_id:raise ValueError('Geometry differs from firmware reference; synchronize/calibrate both sides before deployment')
+        print(json.dumps({'ready':True,'root':str(ROOT),'config_fingerprint':c.fingerprint,'map_id':c.map_id,'geometry_id':c.geometry_id,'odometry':'encoder_only','start_pose':'required_each_session','scan_range_m':c.sensors['scan']['range_max_m']},indent=2));return
+    if a.action in ['build','test']:
+        image=a.image or c.deployment['images']['runtime'];image_exists(image)
+        command='set -e; source /opt/ros/humble/setup.bash; '
+        if a.action=='build':command+='colcon build --base-paths src --symlink-install --executor sequential '+('--packages-skip rn_rviz ' if a.role=='jetson' else '')+'--cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON'
+        else:command='set -e; source /opt/ros/humble/setup.bash; exec bash /workspace/tests/run.sh'
+        run(['docker','run','--rm','--network','none','--user',f'{os.getuid()}:{os.getgid()}','-e','HOME=/tmp','-v',str(ROOT)+':/workspace','-w','/workspace/ros2_ws',image,'bash','-lc',command]);return
+    if a.action=='deploy':
+        host=c.deployment['jetson']['ssh'];remote=str(Path(c.deployment['jetson']['root']))
+        if not re.fullmatch(r'[A-Za-z0-9_.@-]+',host) or not re.fullmatch(r'/mnt/data/[A-Za-z0-9_/-]+',remote) or remote in ['/mnt/data/robot_ws','/mnt/data'] or remote.startswith('/mnt/data/robot_ws/'):raise ValueError('Unsafe deployment target')
+        cmd=['rsync','-rltz','--itemize-changes']+([] if a.apply else ['--dry-run'])
+        for item in ['.git/','runtime/','reports/','ros2_ws/build/','ros2_ws/install/','ros2_ws/log/','__pycache__/','*.pyc','.pio/']:cmd+=['--exclude='+item]
+        run(cmd+['-e','ssh -o BatchMode=yes -o ConnectTimeout=8',str(ROOT)+'/',host+':'+remote+'/']);return
+    if a.action=='status':print(output(['docker','ps','--filter','name=rn-','--format','{{.Names}} {{.Status}}']));return
+    ensure_built()
+    if a.action=='view':
+        viewers=names()&{'rn-rviz','robot-navigation-laptop'}
+        if viewers:raise ValueError('Close the existing viewer before opening RN RViz: '+', '.join(sorted(viewers)))
+        display=os.environ.get('DISPLAY');auth=os.environ.get('XAUTHORITY')
+        if not display or not auth or not Path(auth).is_file():raise ValueError('DISPLAY and XAUTHORITY are required')
+        graphics=[]
+        if Path('/dev/dri').is_dir():
+            graphics+=['--device','/dev/dri']
+            for gid in sorted({p.stat().st_gid for p in Path('/dev/dri').iterdir() if p.is_char_device()}):graphics+=['--group-add',str(gid)]
+        cmd=common(c,'laptop','rn-rviz')+graphics+['-e','LIBGL_ALWAYS_SOFTWARE='+os.environ.get('LIBGL_ALWAYS_SOFTWARE','1'),'-e','DISPLAY='+display,'-e','XAUTHORITY=/tmp/rn-xauth','-v',auth+':/tmp/rn-xauth:ro','-v','/tmp/.X11-unix:/tmp/.X11-unix:rw',c.deployment['images']['laptop'],*ros_command('viewer.launch.py')];run(cmd);return
+    if a.role!='jetson':raise ValueError('Run start/run on the Jetson; use view on the laptop')
+    (ROOT/'runtime').mkdir(exist_ok=True)
+    with (ROOT/'runtime/start.lock').open('w') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        for key in ['runtime','sensors']:image_exists(c.deployment['images'][key])
+        preflight(c)
+        start_camera(c)
+        try:run(nav_command(c,a.action=='start'))
+        except BaseException:stop('jetson');raise
+        if a.action=='start':print('Sensors and map starting. Select a new 2D Pose Estimate in RViz. AUTO remains off.')
+        else:stop('jetson')
+if __name__=='__main__':
+    try:main()
+    except (ValueError,OSError,subprocess.SubprocessError) as e:print(str(e),file=sys.stderr);sys.exit(2)

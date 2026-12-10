@@ -1,0 +1,22 @@
+geometry:
+  wheel_radius_m: 0.0325
+  wheel_track_m: 0.273
+  counts_per_revolution: 330
+  calibration_status: nominal_CAD_not_calibrated
+limits:
+  linear_mps: 0.1
+  angular_rps: 0.25
+  wheel_rpm: 30
+camera_mount:
+  camera_root_frame: camera_link
+  camera_body_to_root_xyz:
+  - 0.0082
+  - 0.0175
+  - 0.0
+  camera_body_to_root_rpy:
+  - 0.0
+  - 0.0
+  - 0.0
+  calibration_status: nominal_for_pipeline_trial
+  note: Owner approved nominal offset for trial; housing position is from the new
+    STL, internal sensor TF comes from the recorded camera driver.

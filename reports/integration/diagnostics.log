@@ -1,0 +1,7 @@
+{"output": "/workspace/reports/integration/diagnostics", "rows": 20, "read_only": true}
+Traceback (most recent call last):
+  File "/workspace/tools/diagnose_ros.py", line 39, in <module>
+    (out/'summary.json').write_text(json.dumps({'rows':rows,'seconds':time.monotonic()-start,'read_only':True,'latest':latest},ensure_ascii=False,indent=2));print(json.dumps({'output':str(out),'rows':rows,'read_only':True}));node.destroy_node();rclpy.try_shutdown()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1696, in destroy_node
+    self.__node.destroy_when_not_in_use()
+KeyboardInterrupt

@@ -1,0 +1,63 @@
+{
+  "status": "BUILD_AND_ISOLATED_TESTS_PASS_HARDWARE_PENDING",
+  "timestamp_utc": "2026-12-10T00:44:11.522707+00:00",
+  "root": "/home/user/Downloads/robot_Navigation",
+  "architecture": "x86_64",
+  "packages": [
+    "rn_base",
+    "rn_bringup",
+    "rn_description",
+    "rn_navigation",
+    "rn_odometry",
+    "rn_rviz",
+    "rn_safety",
+    "rn_sensors"
+  ],
+  "source_package_count": 8,
+  "python_tests_passed": 38,
+  "native_tests_passed": 2,
+  "rviz_plugin_test_passed": true,
+  "integration_scenarios_passed": [
+    "No remembered pose; AUTO refused before manual anchor",
+    "Actual binary UART, native encoder, depth scan, static anchor and Nav2 become ready",
+    "Explicit AUTO request completes fresh permit/nonce/MCU handshake in simulation",
+    "Depth/scan loss stops AUTO; recovery and reset never silently rearm",
+    "Fresh all-NaN scan is rejected as low coverage, not timestamp loss",
+    "A second map->odom publisher inhibits AUTO",
+    "Encoder gap invalidates manual anchor; restoring samples cannot clear unknown motion"
+  ],
+  "integration_hardware_accessed": false,
+  "integration_network": "none",
+  "diagnostic_csv_rows": 20,
+  "offline_plot_javascript_syntax_checked": true,
+  "generated_parameters_unchanged_after_deduplication": true,
+  "source_files_hashed": 124,
+  "source_import_parent_prefixes": [
+    "/opt/ros/humble"
+  ],
+  "original_selected_source_files_unchanged": true,
+  "original_selected_source_file_count": 66,
+  "arm_build_tested_this_migration": false,
+  "fresh_apt_dockerfile_build_tested": false,
+  "jetson_services_changed": false,
+  "firmware_flashed": false,
+  "physical_motion_tested": false,
+  "remaining_hardware_validation": [
+    "Build ARM in the new Jetson directory",
+    "D435i USB/SDK and timestamp continuity",
+    "UART/encoder continuity under actual Nav2 load",
+    "Depth accuracy and obstacle detection up to 6m",
+    "Physical stop and watchdog behavior",
+    "New manual pose and low-speed near goals"
+  ],
+  "configuration_check": {
+    "ready": true,
+    "root": "/home/user/Downloads/robot_Navigation",
+    "config_fingerprint": "5130c12245debae3625d6ae7857fe6efecf777eaaf6d0a9170c97d8135ffa99f",
+    "map_id": "9909610ecf0ae966467336554d4d86acd3dd856e00cf181b5a2f4a285d7667ab",
+    "geometry_id": 3136922388,
+    "odometry": "encoder_only",
+    "start_pose": "required_each_session",
+    "scan_range_m": 6.0
+  }
+}

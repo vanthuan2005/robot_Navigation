@@ -1,0 +1,16 @@
+serial:
+  port: /dev/ttyS0
+  baud: 460800
+depth:
+  width: 424
+  height: 240
+  fps: 15
+  max_age_s: 0.3
+  camera_info_topic: /camera/camera/depth/camera_info
+  image_topic: /camera/camera/depth/image_rect_raw
+scan:
+  range_min_m: 0.2
+  range_max_m: 6.0
+  height_pixels: 60
+  max_age_s: 0.25
+  min_valid_fraction: 0.7

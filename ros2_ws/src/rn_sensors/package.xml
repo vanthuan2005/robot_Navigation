@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>rn_sensors</name>
+  <version>0.1.0</version>
+  <description>Standalone encoder navigation: rn_sensors</description>
+  <maintainer email="vanthuan.vn03@gmail.com">Robot owner</maintainer>
+  <license>TODO</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,337 @@
+{
+  "source_root": "/home/user/Downloads/rgbd_slam_bot",
+  "source_git_head": "b96ffb4d4474467762450242fb70693070418d6f",
+  "source_working_tree_used": true,
+  "files": [
+    {
+      "origin": "ros2_ws/src/robot_base/scripts/base_driver.py",
+      "target": "ros2_ws/src/rn_base/scripts/base_driver.py",
+      "origin_sha256": "333b2251661e81a68a12d0f98a2db289f1994410d0a1df031935da9147d12ffd"
+    },
+    {
+      "origin": "ros2_ws/src/robot_base/scripts/base_host.py",
+      "target": "ros2_ws/src/rn_base/scripts/base_host.py",
+      "origin_sha256": "c63cfeb12b261373ca43f438c32ffe508546f12644990c666b7eeb3b0e5a02c7"
+    },
+    {
+      "origin": "ros2_ws/src/robot_base/scripts/base_protocol.py",
+      "target": "ros2_ws/src/rn_base/scripts/base_protocol.py",
+      "origin_sha256": "ca8b3b002e395ec8de1d862d3390dd20340e59b9dc0b20116b38c92c38c5bb54"
+    },
+    {
+      "origin": "ros2_ws/src/robot_base/scripts/base_publication.py",
+      "target": "ros2_ws/src/rn_base/scripts/base_publication.py",
+      "origin_sha256": "a1cee789bdca5d3e8c4e4bd1bd7568cfc2a8f9963e9a3ab97dea2e0436e4f673"
+    },
+    {
+      "origin": "ros2_ws/src/robot_base/scripts/publication_ipc.py",
+      "target": "ros2_ws/src/rn_base/scripts/publication_ipc.py",
+      "origin_sha256": "a56dc9c659694b7eaf6945b5a10e6f37a9a7f65cfd43411231bccd1f3209c735"
+    },
+    {
+      "origin": "ros2_ws/src/robot_description/urdf/robot.urdf",
+      "target": "ros2_ws/src/rn_description/urdf/robot.urdf",
+      "origin_sha256": "d47e75515330a699b347f15cb925cfa284b5837276b1e605d141983627fab9ed"
+    },
+    {
+      "origin": "ros2_ws/src/robot_description/meshes/right_wheel_link.stl",
+      "target": "ros2_ws/src/rn_description/meshes/right_wheel_link.stl",
+      "origin_sha256": "ea8a30d9e486b0ef4edcdb726802c5615ab40b40b36f2046489a4fbdc68679c9"
+    },
+    {
+      "origin": "ros2_ws/src/robot_description/meshes/caster_link.stl",
+      "target": "ros2_ws/src/rn_description/meshes/caster_link.stl",
+      "origin_sha256": "c78dafc45c25a0d9ef9a63f5d45090ab4487cc9b03747fe0cb08289c048cbe7c"
+    },
+    {
+      "origin": "ros2_ws/src/robot_description/meshes/camera_mount_link.stl",
+      "target": "ros2_ws/src/rn_description/meshes/camera_mount_link.stl",
+      "origin_sha256": "392537f245839953a9418f7caf4e4d2d35324ffb637be921617fd0012c33648c"
+    },
+    {
+      "origin": "ros2_ws/src/robot_description/meshes/base_link.stl",
+      "target": "ros2_ws/src/rn_description/meshes/base_link.stl",
+      "origin_sha256": "0b484218b90060054fff71afede8ee491a74341cee9bf9e9e975c73675116ef7"
+    },
+    {
+      "origin": "ros2_ws/src/robot_description/meshes/camera_body_link.stl",
+      "target": "ros2_ws/src/rn_description/meshes/camera_body_link.stl",
+      "origin_sha256": "f0ba24c28e09e3be453c407308810ece5a26ed123a70f4d46e843a321a90045a"
+    },
+    {
+      "origin": "ros2_ws/src/robot_description/meshes/left_wheel_link.stl",
+      "target": "ros2_ws/src/rn_description/meshes/left_wheel_link.stl",
+      "origin_sha256": "ba280cd1d7aba0aa92776af0520a90603f8a85cce6175031d33fd6bbd499ec34"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation_rviz/src/auto_panel.cpp",
+      "target": "ros2_ws/src/rn_rviz/src/auto_panel.cpp",
+      "origin_sha256": "135bd5c9422c13b197c1dce9e79dc3f3eb4e1878750e3d25c191c91a2dd61ad3"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation_rviz/include/robot_navigation_rviz/auto_panel.hpp",
+      "target": "ros2_ws/src/rn_rviz/include/rn_rviz/auto_panel.hpp",
+      "origin_sha256": "4d01be808ff6eaaacfc7978ea0a5cbaf464453eee6ffe3813a63971d9970b55e"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation_rviz/plugins.xml",
+      "target": "ros2_ws/src/rn_rviz/plugins.xml",
+      "origin_sha256": "7bc45a69bfbd07dc0db3407a91edb21ce9fed900a4c16a003b5666782c59b284"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation_rviz/test/test_auto_panel.cpp",
+      "target": "ros2_ws/src/rn_rviz/test/test_auto_panel.cpp",
+      "origin_sha256": "a0d602d393a2feea8c8a44eb8e52444dbace97766c613385c17eff46186cd4a5"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation_rviz/CMakeLists.txt",
+      "target": "ros2_ws/src/rn_rviz/CMakeLists.txt",
+      "origin_sha256": "5e11240a44b54f7044ec09a027277d39bf25a684cd5ff70819a665745c613bfe"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation/config/navigate.xml",
+      "target": "ros2_ws/src/rn_navigation/config/navigate.xml",
+      "origin_sha256": "a5fe9d8fb4dfce652d2bf4675c82df14859f9c100f37a1c5bdc398c1682aad3c"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation/config/navigate_through.xml",
+      "target": "ros2_ws/src/rn_navigation/config/navigate_through.xml",
+      "origin_sha256": "d253a104918b7fff4d8e07098f00d68fce6d373106ad0a590179d900355f1494"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation/config/navigation.rviz",
+      "target": "ros2_ws/src/rn_navigation/config/navigation.rviz",
+      "origin_sha256": "ddd978d7c77bc5bc2c4c40e16f2fcaaa16fceae28826a81d463262b4439f8563"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation/config/global_navigation.yaml",
+      "target": "config/global_navigation.yaml",
+      "origin_sha256": "1d20b040f16897cf0913b7bfb5df9079f09eac6624a2c88aa8b4411f3160234d"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation/config/jetson.yaml",
+      "target": "config/jetson.yaml",
+      "origin_sha256": "b5a46347d15cc3da62ec5a7525d881dee628b72c13704d3d96bfff2a4cfb3e2a"
+    },
+    {
+      "origin": "ros2_ws/src/robot_odometry/src/wheel_gyro_native.cpp",
+      "target": "ros2_ws/src/rn_odometry/src/encoder_odometry.cpp",
+      "origin_sha256": "1e6f1e9cec2554cf8ea69c7aa3dab522a5bff948bf43b2dc67f9c9c53c666cf1"
+    },
+    {
+      "origin": "ros2_ws/src/robot_odometry/include/robot_odometry/clock_continuity.hpp",
+      "target": "ros2_ws/src/rn_odometry/include/rn_odometry/clock_continuity.hpp",
+      "origin_sha256": "ea0cfaa1e41f3d448ec7b34148462525308251b4ac03490352d89ea4a87141d7"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation/src/tf_authority_monitor.cpp",
+      "target": "ros2_ws/src/rn_safety/src/tf_authority_monitor.cpp",
+      "origin_sha256": "0a74b62bf2dc85d5726906d0f8bba85731ee25d0d280340324a77171b1fed6d7"
+    },
+    {
+      "origin": "ros2_ws/src/robot_navigation/scripts/navigation_policy.py",
+      "target": "ros2_ws/src/rn_safety/scripts/policy.py",
+      "origin_sha256": "d4d116a30199312fa5b78d5955dc61fad7e9430428d6bd1bdc7a5c6026e6109a"
+    },
+    {
+      "origin": "firmware/esp32_base/.gitignore",
+      "target": "firmware/esp32_base/.gitignore",
+      "origin_sha256": "67cca8c6c85c4698d0b5592a07a40ef2c16e9270cbe2773c6798944272525125"
+    },
+    {
+      "origin": "firmware/esp32_base/bao_cao_thu_nghiem_pid_30rpm.txt",
+      "target": "firmware/esp32_base/bao_cao_thu_nghiem_pid_30rpm.txt",
+      "origin_sha256": "084f973c8f5fb365a6af046b3dbe5694497b903c60d37426d4c46f6f4ba7a7f8"
+    },
+    {
+      "origin": "firmware/esp32_base/platformio.ini",
+      "target": "firmware/esp32_base/platformio.ini",
+      "origin_sha256": "255d8bb6a7359586cc5e1052137fe2ec49a6015aa4a9b21098f34cf998a6a679"
+    },
+    {
+      "origin": "firmware/esp32_base/README.md",
+      "target": "firmware/esp32_base/README.md",
+      "origin_sha256": "ff5296dc54a02bd5cfba9d76dbfe2f17d2b437d18eb46ece2475887ccddf6092"
+    },
+    {
+      "origin": "firmware/esp32_base/src/main.cpp",
+      "target": "firmware/esp32_base/src/main.cpp",
+      "origin_sha256": "604df300389e6827ecc2682be98e04bdab6e3e8a0f6b47f65e842bf1edacacb6"
+    },
+    {
+      "origin": "firmware/esp32_base/src/ps3_control.cpp",
+      "target": "firmware/esp32_base/src/ps3_control.cpp",
+      "origin_sha256": "001ede4b0d71998c13912bf14c4392c154d9910a857102fe4b751b64365e12a3"
+    },
+    {
+      "origin": "firmware/esp32_base/src/wheel_control.cpp",
+      "target": "firmware/esp32_base/src/wheel_control.cpp",
+      "origin_sha256": "b4095f0b2502bd2d31b14527677a6d69621441d6a090eadaa69265c7eb0cce35"
+    },
+    {
+      "origin": "firmware/esp32_base/src/encoder.cpp",
+      "target": "firmware/esp32_base/src/encoder.cpp",
+      "origin_sha256": "9cf2804576a6db1401928f4a42ba6c8ddbcae53d6ec1e4bbb049f2711bd82c34"
+    },
+    {
+      "origin": "firmware/esp32_base/src/speed_pid.cpp",
+      "target": "firmware/esp32_base/src/speed_pid.cpp",
+      "origin_sha256": "3341f89f16193d50131f46c480a1be2f1a4d9aa164882656bbb70b03b7422a42"
+    },
+    {
+      "origin": "firmware/esp32_base/src/motor.cpp",
+      "target": "firmware/esp32_base/src/motor.cpp",
+      "origin_sha256": "a46b9a123937bf83fbf4b6fd8c8d2a4a73785a0c8803fd053a579de4208081fe"
+    },
+    {
+      "origin": "firmware/esp32_base/include/encoder.h",
+      "target": "firmware/esp32_base/include/encoder.h",
+      "origin_sha256": "882a1cae764c352c24a2e574f6c2aa92ebe78b9c37193525e0a81895aa486341"
+    },
+    {
+      "origin": "firmware/esp32_base/include/ps3_control.h",
+      "target": "firmware/esp32_base/include/ps3_control.h",
+      "origin_sha256": "57aa78aac08f7b47ece5907890b1bd4e0d5f55928fadd06e6e0923458297bcbc"
+    },
+    {
+      "origin": "firmware/esp32_base/include/debug_log.h",
+      "target": "firmware/esp32_base/include/debug_log.h",
+      "origin_sha256": "a04ece286039346123eaeb75832c73db18b0c144977a734d458ffb25d07dc403"
+    },
+    {
+      "origin": "firmware/esp32_base/include/motor.h",
+      "target": "firmware/esp32_base/include/motor.h",
+      "origin_sha256": "a26dd15b9c42c9142908292a737f48d4f8f44f9f7a1e6c7483b400349efe53e1"
+    },
+    {
+      "origin": "firmware/esp32_base/include/wheel_control.h",
+      "target": "firmware/esp32_base/include/wheel_control.h",
+      "origin_sha256": "d2daa698583294b0b802eb5f53f8355ad4f0de00edd958fdc2143fb146b94dea"
+    },
+    {
+      "origin": "firmware/esp32_base/include/record_state.h",
+      "target": "firmware/esp32_base/include/record_state.h",
+      "origin_sha256": "f3dba0114bcdf338b77655f677cb4ed9e082e6a5fa6f3ba6e9c19f14c698b512"
+    },
+    {
+      "origin": "firmware/esp32_base/include/base_safety.h",
+      "target": "firmware/esp32_base/include/base_safety.h",
+      "origin_sha256": "df7db3d7e8ac86c31bd066aa80b250077a7ec5e333a224f20b15161dceb7b055"
+    },
+    {
+      "origin": "firmware/esp32_base/include/config.h",
+      "target": "firmware/esp32_base/include/config.h",
+      "origin_sha256": "6cbe8176f0eb8649ab1bfed1c5a5481ea45ca2ded8beec32a7d37a9aeefe456b"
+    },
+    {
+      "origin": "firmware/esp32_base/include/base_geometry.h",
+      "target": "firmware/esp32_base/include/base_geometry.h",
+      "origin_sha256": "fbb046e35ec0d9fb352d8ac64d1044caacf534124560525e2eecf90c37f5049f"
+    },
+    {
+      "origin": "firmware/esp32_base/include/base_protocol.h",
+      "target": "firmware/esp32_base/include/base_protocol.h",
+      "origin_sha256": "d15ff2d184a65b9661b89f9b17c5e72f4b5c205ed284b3e7f486b490986d4ffe"
+    },
+    {
+      "origin": "firmware/esp32_base/include/speed_pid.h",
+      "target": "firmware/esp32_base/include/speed_pid.h",
+      "origin_sha256": "9b66974f91f7bf53d7af91eb328beadfe937e4b7b7901250cc4aabd00014f966"
+    },
+    {
+      "origin": "firmware/esp32_base/.vscode/extensions.json",
+      "target": "firmware/esp32_base/.vscode/extensions.json",
+      "origin_sha256": "913d379558f6a8b0f08778a4f80b4ef0dd2e30b26b451adcd39b307763a9ff53"
+    },
+    {
+      "origin": "firmware/esp32_base/.vscode/launch.json",
+      "target": "firmware/esp32_base/.vscode/launch.json",
+      "origin_sha256": "9063079daf2d3d158c9ef52e1e4534380182c4611f4eeedaadfbec4948a47e7a"
+    },
+    {
+      "origin": "firmware/esp32_base/.vscode/c_cpp_properties.json",
+      "target": "firmware/esp32_base/.vscode/c_cpp_properties.json",
+      "origin_sha256": "28440aea0364a44bef77376c13882c9c5514892d262354802ea5974eb7a2a3fa"
+    },
+    {
+      "origin": "firmware/esp32_base/test/native/Arduino.h",
+      "target": "firmware/esp32_base/test/native/Arduino.h",
+      "origin_sha256": "1bd28646c43edb7080a62468d3cf61d103f0e6513a60f9dd1dd1f5086faad1df"
+    },
+    {
+      "origin": "firmware/esp32_base/test/native/binary_loop_baseline.txt",
+      "target": "firmware/esp32_base/test/native/binary_loop_baseline.txt",
+      "origin_sha256": "313e87d1f9eed1c4cb0bcaec9bbb246cc118aebd31d81a8c16d7864d84257f20"
+    },
+    {
+      "origin": "firmware/esp32_base/test/native/control_baseline.json",
+      "target": "firmware/esp32_base/test/native/control_baseline.json",
+      "origin_sha256": "eb7b4689a500cb769b2576994729e4315df9a46a68d27e021f5e560e6e3b2533"
+    },
+    {
+      "origin": "firmware/esp32_base/test/native/trace_control.cpp",
+      "target": "firmware/esp32_base/test/native/trace_control.cpp",
+      "origin_sha256": "11fae57b4540ecb7a8c8c1fb57bb8aceb64833e4a941b2d44943d8cb3f5d5256"
+    },
+    {
+      "origin": "firmware/esp32_base/test/native/test_binary_loop.cpp",
+      "target": "firmware/esp32_base/test/native/test_binary_loop.cpp",
+      "origin_sha256": "f9b6d4af8ab98bfb343df0164ef212e4033532e528b886b1a49bff1f11021cb8"
+    },
+    {
+      "origin": "firmware/esp32_base/test/native/test_motor_log.cpp",
+      "target": "firmware/esp32_base/test/native/test_motor_log.cpp",
+      "origin_sha256": "8cfbcdb381800503da93d018eb78626684b2e677ac9316a014c97e33d4304436"
+    },
+    {
+      "origin": "firmware/esp32_base/test/native/esp_system.h",
+      "target": "firmware/esp32_base/test/native/esp_system.h",
+      "origin_sha256": "3332294e127ce8e1596594f77323a707f8a4d48dd41d8c67910f14263246b3ac"
+    },
+    {
+      "origin": "firmware/esp32_base/test/native/README.md",
+      "target": "firmware/esp32_base/test/native/README.md",
+      "origin_sha256": "aa903031b335e67b6e5fa6a091f621c5ac8314593dd59dd6374c614012e5a68b"
+    },
+    {
+      "origin": "firmware/esp32_base/test/base_v2/wire_vectors.json",
+      "target": "firmware/esp32_base/test/base_v2/wire_vectors.json",
+      "origin_sha256": "5ec5830416791ff1422a2b1b2a4dfd26397162291ffe9c328e16f5f17ef0a639"
+    },
+    {
+      "origin": "firmware/esp32_base/test/base_v2/harness.cpp",
+      "target": "firmware/esp32_base/test/base_v2/harness.cpp",
+      "origin_sha256": "382a7b7dc2c7bc712fce28d4baf5779ef712b62b1cbb660b1024170c99f523d5"
+    },
+    {
+      "origin": "maps/map_211/ket_qua_so_sanh/ban_do_tot_nhat/ban_do.yaml",
+      "target": "maps/active/ban_do.yaml",
+      "origin_sha256": "82c6cc8415b63e4fd8968aef1629e0ea9244d616ad340e0bf5b236ea53643295"
+    },
+    {
+      "origin": "maps/map_211/ket_qua_so_sanh/ban_do_tot_nhat/ban_do.pgm",
+      "target": "maps/active/ban_do.pgm",
+      "origin_sha256": "130b7aed6bd2b1d64f545cd75e12f303469eae387112b1698af1c16cac4e4a20"
+    },
+    {
+      "origin": "maps/map_211/ket_qua_so_sanh/ban_do_tot_nhat/nguon.json",
+      "target": "maps/active/nguon.json",
+      "origin_sha256": "32729a3f2f51dbbe350082d572b91329ea175b29764e4c23b3ac98c1804f33fa"
+    },
+    {
+      "origin": "ros2_ws/test/test_base_protocol.py",
+      "target": "tests/test_base_protocol.py",
+      "origin_sha256": "8a03178ae0f399114d6e6328f45e93bcafadca562f20b46671d07cf6804ec383"
+    },
+    {
+      "origin": "ros2_ws/test/test_base_publication.py",
+      "target": "tests/test_base_publication.py",
+      "origin_sha256": "6b9396d6a670882a6cc347dc6cbf8aa1efcc20cefb9de16db22b0a8c28812fdd"
+    },
+    {
+      "origin": "ros2_ws/test/test_mcu_clock_drift.py",
+      "target": "tests/test_mcu_clock_drift.py",
+      "origin_sha256": "51428d1ba9c8411901d88b4cf1bf9dfa1ec22ffc9c85bf480cc10f518412189a"
+    }
+  ]
+}

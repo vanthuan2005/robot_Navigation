@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "files": {
+    "ban_do.yaml": "82c6cc8415b63e4fd8968aef1629e0ea9244d616ad340e0bf5b236ea53643295",
+    "ban_do.pgm": "130b7aed6bd2b1d64f545cd75e12f303469eae387112b1698af1c16cac4e4a20"
+  },
+  "source_note": "Exported occupancy map; RTAB-Map database not required at runtime. Original provenance in docs/map_origin.json."
+}

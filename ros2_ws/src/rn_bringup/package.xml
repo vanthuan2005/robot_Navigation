@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>rn_bringup</name>
+  <version>0.1.0</version>
+  <description>Standalone encoder navigation: rn_bringup</description>
+  <maintainer email="vanthuan.vn03@gmail.com">Robot owner</maintainer>
+  <license>TODO</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>launch</depend>
+  <depend>launch_ros</depend>
+  <depend>ament_index_python</depend>
+  <depend>rn_base</depend>
+  <depend>rn_odometry</depend>
+  <depend>rn_sensors</depend>
+  <depend>rn_description</depend>
+  <depend>rn_navigation</depend>
+  <depend>rn_safety</depend>
+  <depend>realsense2_camera</depend>
+  <depend>depthimage_to_laserscan</depend>
+  <exec_depend>nav2_msgs</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

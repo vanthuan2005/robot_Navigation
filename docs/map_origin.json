@@ -1,0 +1,9 @@
+{
+  "variant": "ekf_gyro",
+  "refined": true,
+  "floor_projection": false,
+  "database": "../ekf_gyro/rtabmap.db",
+  "externally_measured_camera_height_m": null,
+  "estimated_floor_level_m": -0.16707380829090673,
+  "below_floor_rejection_margin_m": 0.08
+}
