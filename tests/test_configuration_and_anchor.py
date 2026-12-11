@@ -41,6 +41,19 @@ class AnchorTests(unittest.TestCase):
   for args in [('odom',10,10,(1,2,0),(0,0,0,1)),('map',8,10,(1,2,0),(0,0,0,1)),('map',10,10,(1,2,0),(.1,0,0,1))]:
    with self.assertRaises(ValueError):validate_pose(*args)
 class SafetyTests(unittest.TestCase):
+ def test_auto_exit_releases_consent_without_navigation_fault(self):
+  for mode in ['IDLE','MANUAL']:
+   p=self.armed();p.command_input(.05,0,1.02)
+   p.base({'link':True,'geometry_matches':True,'protocol_compatible':True,'auto_enabled':True,'flags':66,'ps3_optional':True,'mode':mode},1.03)
+   self.assertEqual(p.fault,'');self.assertFalse(p.armed);self.assertIsNone(p.prepared_at)
+   self.assertEqual(p.tick(1.04)[:2],(False,(0.,0.)))
+   # An unsolicited AUTO report cannot restore the old motion consent.
+   p.base({'link':True,'geometry_matches':True,'protocol_compatible':True,'auto_enabled':True,'flags':66,'ps3_optional':True,'mode':'AUTO'},1.05)
+   self.assertFalse(p.armed);self.assertFalse(p.tick(1.06)[0])
+ def test_estop_still_faults_after_auto_exit_change(self):
+  p=self.armed()
+  p.base({'link':True,'geometry_matches':True,'protocol_compatible':True,'auto_enabled':True,'flags':70,'ps3_optional':True,'mode':'ESTOP'},1.03)
+  self.assertEqual(p.fault,'base_invalid');self.assertFalse(p.tick(1.04)[0])
  def test_optional_ps3_uses_advertised_firmware_capability(self):
   p=NavigationPolicy();self.healthy(p,1)
   d={'link':True,'geometry_matches':True,'protocol_compatible':True,'auto_enabled':True,'flags':66,'mode':'IDLE','ps3_optional':True}

@@ -66,7 +66,13 @@ class NavigationPolicy:
         self.observe('base', valid, now)
         self.base_mode = data.get('mode', 'UNKNOWN')
         if self.armed and self.base_mode != 'AUTO':
-            self.fail('ps3_takeover_or_auto_exit')
+            # Revoke host motion consent without latching a navigation fault.
+            # A valid MCU mode change alone must not cancel the active goal.
+            # Invalid/stale telemetry still follows the normal fault path.
+            self.prepared_at = None
+            self.armed = False
+            self.command = (0., 0.)
+            self.command_at = -math.inf
         if self.prepared_at is not None and self.base_mode == 'AUTO' and not self.armed:
             self.command = (0., 0.)
             self.command_at = -math.inf
